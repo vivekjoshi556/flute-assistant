@@ -1,6 +1,6 @@
 // ─── Lesson Exercises — playable practice tied to each lesson ────────────────
 
-export type EvaluationMode = 'standard' | 'long-tone' | 'ornament' | 'rhythm' | 'glide' | 'stability'
+export type EvaluationMode = 'standard' | 'long-tone' | 'ornament' | 'rhythm' | 'glide' | 'stability' | 'andolan' | 'gamak'
 
 export interface PracticeExercise {
   id: string
@@ -24,6 +24,8 @@ export interface PracticeExercise {
   pollInterval?: number
   /** Number of consecutive matching polls required (default 2, fewer for ornaments) */
   confirmPolls?: number
+  /** Maximum duration in seconds for each note (for ornaments that require rapid execution) */
+  maxHoldDuration?: number
 }
 
 export const LESSON_EXERCISES: PracticeExercise[] = [
@@ -523,11 +525,14 @@ export const LESSON_EXERCISES: PracticeExercise[] = [
     lessonId: 'meend-gamak',
     title: 'Meend — Adjacent Notes',
     description:
-      'Practice slow glides between adjacent swaras on your bansuri. In play mode, hit each note cleanly; use Listen to hear the ideal meend shape, then imitate with finger slides.',
+      'Practice slow glides between adjacent swaras on your bansuri. Use finger slides to smoothly connect notes without tonguing or jumping.',
     notes: ['SA', 'RE', 'GA', 'MA', 'PA', 'DHA', 'NI'],
     successMessage: 'Adjacent meends are the building blocks of bansuri expression.',
     estimatedMinutes: 7,
     evaluationMode: 'glide',
+    minHoldDuration: 0.5,
+    pollInterval: 150,
+    confirmPolls: 2,
   },
   {
     id: 'meend-kan-swar',
@@ -539,7 +544,8 @@ export const LESSON_EXERCISES: PracticeExercise[] = [
     successMessage: 'Grace notes add sparkle — keep them light and fleeting.',
     estimatedMinutes: 6,
     evaluationMode: 'ornament',
-    minHoldDuration: 0.15,
+    minHoldDuration: 0.1,
+    maxHoldDuration: 0.25,
     pollInterval: 100,
     confirmPolls: 1,
   },
@@ -553,7 +559,8 @@ export const LESSON_EXERCISES: PracticeExercise[] = [
     successMessage: 'Khatka requires crisp finger work — your turns are getting sharper.',
     estimatedMinutes: 5,
     evaluationMode: 'ornament',
-    minHoldDuration: 0.12,
+    minHoldDuration: 0.1,
+    maxHoldDuration: 0.3,
     pollInterval: 100,
     confirmPolls: 1,
   },
@@ -567,7 +574,8 @@ export const LESSON_EXERCISES: PracticeExercise[] = [
     successMessage: 'Pa-centered khatkas add rhythmic excitement to phrases.',
     estimatedMinutes: 5,
     evaluationMode: 'ornament',
-    minHoldDuration: 0.12,
+    minHoldDuration: 0.1,
+    maxHoldDuration: 0.3,
     pollInterval: 100,
     confirmPolls: 1,
   },
@@ -581,7 +589,8 @@ export const LESSON_EXERCISES: PracticeExercise[] = [
     successMessage: 'Murki adds a delicate sparkle — keep it light and flowing.',
     estimatedMinutes: 5,
     evaluationMode: 'ornament',
-    minHoldDuration: 0.1,
+    minHoldDuration: 0.08,
+    maxHoldDuration: 0.2,
     pollInterval: 80,
     confirmPolls: 1,
   },
@@ -594,7 +603,11 @@ export const LESSON_EXERCISES: PracticeExercise[] = [
     notes: ['SA', 'RE', 'SA', 'RE', 'SA', 'RE', 'SA'],
     successMessage: 'Gamak develops breath power and rhythmic control.',
     estimatedMinutes: 6,
-    evaluationMode: 'glide',
+    evaluationMode: 'gamak',
+    minHoldDuration: 0.3,
+    maxHoldDuration: 0.6,
+    pollInterval: 100,
+    confirmPolls: 1,
   },
   {
     id: 'andolan-ga',
@@ -605,10 +618,9 @@ export const LESSON_EXERCISES: PracticeExercise[] = [
     notes: ['ga'],
     successMessage: 'Andolan requires subtle control — you\'re developing the delicate touch needed.',
     estimatedMinutes: 7,
-    evaluationMode: 'stability',
+    evaluationMode: 'andolan',
     minHoldDuration: 6,
-    toleranceCents: 20,
-    stabilityThreshold: 60,
+    toleranceCents: 25,
   },
   {
     id: 'andolan-dha',
@@ -619,10 +631,9 @@ export const LESSON_EXERCISES: PracticeExercise[] = [
     notes: ['dha'],
     successMessage: 'Komal Dha andolan is challenging — your control is impressive.',
     estimatedMinutes: 7,
-    evaluationMode: 'stability',
+    evaluationMode: 'andolan',
     minHoldDuration: 6,
-    toleranceCents: 20,
-    stabilityThreshold: 60,
+    toleranceCents: 25,
   },
 
   // ── breath-tone ──
@@ -667,6 +678,353 @@ export const LESSON_EXERCISES: PracticeExercise[] = [
     notes: ['SA', 'RE', 'GA', 'MA', 'PA', 'DHA', 'NI', 'SA↑', 'GA', 'MA', 'PA', 'NI', 'DHA', 'PA', 'MA', 'GA', 'RE', 'SA'],
     successMessage: 'Full cycle done — consistent riyaz compounds over weeks.',
     estimatedMinutes: 8,
+  },
+  {
+    id: 'routine-alankar-mix',
+    lessonId: 'daily-routine',
+    title: 'Alankar Mix — Daily Warm-Up',
+    description:
+      'The classic riyaz opener: scale up, palta figure through the middle octave, and resolve home. Do this slowly every day before anything else.',
+    notes: ['SA', 'RE', 'SA', 'RE', 'GA', 'RE', 'GA', 'MA', 'GA', 'MA', 'PA', 'DHA', 'PA', 'DHA', 'NI', 'SA↑', 'NI', 'DHA', 'PA', 'MA', 'GA', 'RE', 'SA'],
+    successMessage: 'Textbook warm-up — this is what every bansuri class starts with.',
+    estimatedMinutes: 8,
+  },
+
+  // ── raag-basics (expanded — the exercises every offline class actually gives) ──
+  {
+    id: 'raag-yaman-aaroh-avaroh',
+    lessonId: 'raag-basics',
+    title: 'Yaman — Full Aaroh-Avaroh',
+    description:
+      'Complete Yaman movement: Ni Re Ga, Re Ga Ma↑ Pa, Dha Ni Sa↑ and back. The teevra Ma is what makes it Yaman — never play shuddha Ma here.',
+    notes: ['NI', 'RE', 'GA', 'RE', 'GA', 'Ma↑', 'PA', 'DHA', 'NI', 'SA↑', 'NI', 'DHA', 'PA', 'Ma↑', 'GA', 'RE', 'SA'],
+    successMessage: 'That is Yaman — the teevra Ma gives it its unmistakable glow.',
+    estimatedMinutes: 9,
+  },
+  {
+    id: 'raag-yaman-ga-vadi',
+    lessonId: 'raag-basics',
+    title: 'Yaman — Ga Vadi Phrases',
+    description:
+      'Ga is Yaman\'s vadi (king note). These phrases keep returning to Ga — the way a real bandish would.',
+    notes: ['GA', 'RE', 'NI', 'GA', 'Ma↑', 'PA', 'GA', 'RE', 'NI', 'GA', 'Ma↑', 'GA', 'RE', 'SA'],
+    successMessage: 'Ga as home base — you are thinking like a riyazi now.',
+    estimatedMinutes: 8,
+  },
+  {
+    id: 'raag-bhupali-vadi',
+    lessonId: 'raag-basics',
+    title: 'Bhupali — Ga-Dha Conversation',
+    description:
+      'Bhupali\'s vadi is Ga and samvadi is Dha. Practice the call-and-answer between them — the soul of this pentatonic raag.',
+    notes: ['GA', 'PA', 'DHA', 'PA', 'GA', 'RE', 'SA', 'RE', 'GA', 'PA', 'DHA', 'SA↑'],
+    successMessage: 'The Ga–Dha dialogue is what gives Bhupali its calm, devotional color.',
+    estimatedMinutes: 7,
+  },
+  {
+    id: 'raag-bhairav',
+    lessonId: 'raag-basics',
+    title: 'Bhairav — Morning Raag',
+    description:
+      'Bhairav thaat raag: komal Re and komal Dha, everything else shuddha. Deep, solemn, and the first raag of the day in tradition.',
+    notes: ['SA', 're', 'GA', 'MA', 'PA', 'dha', 'NI', 'SA↑', 'NI', 'dha', 'PA', 'MA', 'GA', 're', 'SA'],
+    successMessage: 'Bhairav\'s gravity — those two komal notes carry the whole mood.',
+    estimatedMinutes: 9,
+    toleranceCents: 30,
+  },
+  {
+    id: 'raag-kafi',
+    lessonId: 'raag-basics',
+    title: 'Kafi — Komal Ga & Ni',
+    description:
+      'Kafi uses komal Ga and komal Ni. It is the raag of countless bhajans and light classical pieces — gentle and devotional.',
+    notes: ['SA', 'RE', 'ga', 'MA', 'PA', 'DHA', 'ni', 'SA↑', 'ni', 'DHA', 'PA', 'MA', 'ga', 'RE', 'SA'],
+    successMessage: 'Kafi\'s sweet, folk-tinged sound — two komal notes doing all the work.',
+    estimatedMinutes: 9,
+    toleranceCents: 30,
+  },
+  {
+    id: 'raag-asavari',
+    lessonId: 'raag-basics',
+    title: 'Asavari — Darbari Family',
+    description:
+      'Asavari thaat: komal Ga, komal Dha, komal Ni. The raag of Raag Darbari — slow, weighty, and deeply emotional.',
+    notes: ['SA', 'RE', 'ga', 'MA', 'PA', 'dha', 'ni', 'SA↑'],
+    successMessage: 'Three komal swaras — Asavari is where serious riyaz begins.',
+    estimatedMinutes: 9,
+    toleranceCents: 30,
+    minHoldDuration: 1.2,
+  },
+  {
+    id: 'raag-todi',
+    lessonId: 'raag-basics',
+    title: 'Todi — The Intense One',
+    description:
+      'Todi combines komal Re, komal Ga, teevra Ma, and komal Dha — the most altered thaat. Play slowly; every note is deliberate.',
+    notes: ['SA', 're', 'ga', 'Ma↑', 'PA', 'dha', 'NI', 'SA↑'],
+    successMessage: 'Four altered swaras — Todi rewards patience like no other raag.',
+    estimatedMinutes: 10,
+    toleranceCents: 30,
+    minHoldDuration: 1.2,
+  },
+  {
+    id: 'raag-kirwani',
+    lessonId: 'raag-basics',
+    title: 'Kirwani — Komal Upper Register',
+    description:
+      'Kirwani: komal Re, Ga, Dha and Ni — but the komal Ni in the upper register is its signature. Listen for the darker upper Pa–Ni zone.',
+    notes: ['SA', 're', 'ga', 'MA', 'PA', 'dha', 'ni', 'SA↑', 'ni', 'dha', 'PA'],
+    successMessage: 'That komal Ni up top is the heart of Kirwani.',
+    estimatedMinutes: 9,
+    toleranceCents: 30,
+  },
+  {
+    id: 'raag-malkauns',
+    lessonId: 'raag-basics',
+    title: 'Malkauns — Pentatonic Serenity',
+    description:
+      'Malkauns is a pentatonic (audav) raag — no Re or Ga in its main form. The missing notes create vast, meditative space.',
+    notes: ['SA', 'NI', 'DHA', 'PA', 'MA', 'DHA', 'NI', 'SA↑', 'NI', 'DHA', 'PA', 'MA', 'DHA', 'NI', 'SA'],
+    successMessage: 'Malkauns — like raga Malhar, it evokes the clouds. Spacious and calm.',
+    estimatedMinutes: 8,
+  },
+  {
+    id: 'raag-bhimpalasi',
+    lessonId: 'raag-basics',
+    title: 'Bhimpalasi — Light Pentatonic',
+    description:
+      'Bhimpalasi is another five-note raag (no Ma or Ni): Sa Re Ga Pa Dha. Light, romantic, and a favorite in semi-classical music.',
+    notes: ['SA', 'RE', 'GA', 'PA', 'DHA', 'SA↑', 'DHA', 'PA', 'GA', 'RE', 'SA'],
+    successMessage: 'Bhimpalasi — simple notes, endless sweetness.',
+    estimatedMinutes: 7,
+  },
+  {
+    id: 'raag-des',
+    lessonId: 'raag-basics',
+    title: 'Des — The Monsoon Raag',
+    description:
+      'Raag Des (Khamaj family): komal Ni, everything else shuddha. Traditionally sung at the arrival of the rains.',
+    notes: ['SA', 'RE', 'GA', 'MA', 'PA', 'DHA', 'ni', 'SA↑', 'ni', 'DHA', 'PA', 'MA', 'GA', 'RE', 'SA'],
+    successMessage: 'Des — you can almost hear the first monsoon rain in that komal Ni.',
+    estimatedMinutes: 8,
+    toleranceCents: 30,
+  },
+
+  // ── meend-gamak (expanded ornamentation drills) ──
+  {
+    id: 'meend-skip-notes',
+    lessonId: 'meend-gamak',
+    title: 'Meend — Skipping Intervals',
+    description:
+      'Glide across third and fourth intervals: Sa–Ga, Ga–Pa, Pa–Dha, Dha–Ni. Bigger slides need steadier breath and slower finger moves.',
+    notes: ['SA', 'GA', 'PA', 'DHA', 'NI', 'DHA', 'PA', 'GA', 'SA'],
+    successMessage: 'Longer meends — keep the air stream completely even.',
+    estimatedMinutes: 7,
+    evaluationMode: 'glide',
+    minHoldDuration: 0.6,
+    pollInterval: 150,
+    confirmPolls: 2,
+  },
+  {
+    id: 'meend-slow-breath',
+    lessonId: 'meend-gamak',
+    title: 'Slow Meend — Breath Control',
+    description:
+      'Extremely slow glides between Sa–Re–Ga–Ma. Hold each transition for over a second — this builds the breath stamina every ornament needs.',
+    notes: ['SA', 'RE', 'GA', 'MA', 'GA', 'RE', 'SA'],
+    successMessage: 'Slow, connected, unbroken — the breath is learning to carry the phrase.',
+    estimatedMinutes: 8,
+    evaluationMode: 'glide',
+    minHoldDuration: 1.2,
+    pollInterval: 150,
+    confirmPolls: 2,
+  },
+  {
+    id: 'khatka-ga',
+    lessonId: 'meend-gamak',
+    title: 'Khatka around Ga',
+    description:
+      'Khatka centered on Ga: Re-Ga-Sa-Ga. Same crisp turn as the Sa khatka, now in the middle of the octave.',
+    notes: ['RE', 'GA', 'RE', 'SA', 'RE', 'GA', 'RE'],
+    successMessage: 'Ga-centered khatka — the turn stays crisp away from Sa.',
+    estimatedMinutes: 5,
+    evaluationMode: 'ornament',
+    minHoldDuration: 0.1,
+    maxHoldDuration: 0.3,
+    pollInterval: 100,
+    confirmPolls: 1,
+  },
+  {
+    id: 'murki-pa',
+    lessonId: 'meend-gamak',
+    title: 'Murki around Pa',
+    description:
+      'Murki centered on Pa: Ma-Pa-Ma-Dha-Ma. Upper-register murkis need light fingers — don\'t press hard.',
+    notes: ['MA', 'PA', 'MA', 'DHA', 'MA', 'PA', 'MA'],
+    successMessage: 'Pa murki — delicate and quick, like a small shake of the hand.',
+    estimatedMinutes: 5,
+    evaluationMode: 'ornament',
+    minHoldDuration: 0.08,
+    maxHoldDuration: 0.2,
+    pollInterval: 80,
+    confirmPolls: 1,
+  },
+  {
+    id: 'gamak-ma-pa',
+    lessonId: 'meend-gamak',
+    title: 'Gamak — Ma–Pa Oscillation',
+    description:
+      'Heavy gamak between Ma and Pa — common in teevra-Ma raags like Yaman. Strong diaphragmic pulse, steady fingers.',
+    notes: ['MA', 'PA', 'MA', 'PA', 'MA', 'PA', 'MA'],
+    successMessage: 'Ma–Pa gamak — powerful oscillation without losing the center pitch.',
+    estimatedMinutes: 6,
+    evaluationMode: 'gamak',
+    minHoldDuration: 0.3,
+    maxHoldDuration: 0.6,
+    pollInterval: 100,
+    confirmPolls: 1,
+  },
+  {
+    id: 'ornament-taan',
+    lessonId: 'meend-gamak',
+    title: 'Taan — Fast Note Run',
+    description:
+      'A basic taan: rapid Sa Re Ga Ma Pa and back. Speed comes last — first make every note speak clearly at medium speed.',
+    notes: ['SA', 'RE', 'GA', 'MA', 'PA', 'MA', 'GA', 'RE', 'SA'],
+    successMessage: 'Taan is speed + clarity — you are building the finger independence for fast taans.',
+    estimatedMinutes: 6,
+    evaluationMode: 'ornament',
+    minHoldDuration: 0.05,
+    maxHoldDuration: 0.35,
+    pollInterval: 80,
+    confirmPolls: 1,
+  },
+  {
+    id: 'andolan-combo',
+    lessonId: 'meend-gamak',
+    title: 'Andolan — Ga then Dha',
+    description:
+      'Practice andolan on komal Ga, then move to komal Dha — the two most important andolan notes in Darbari and Todi.',
+    notes: ['ga', 'dha', 'ga', 'dha', 'ga'],
+    successMessage: 'Ga–Dha andolan pair — the signature sway of the serious raags.',
+    estimatedMinutes: 8,
+    evaluationMode: 'andolan',
+    minHoldDuration: 4,
+    toleranceCents: 25,
+  },
+
+  // ── alankar-theory (expanded — real class alankar drills) ──
+  {
+    id: 'alankar-quads',
+    lessonId: 'alankar-theory',
+    title: '4-Note Sliding Groups',
+    description: 'Sliding groups of four across the saptak: Sa Re Ga Ma, Re Ga Ma Pa, Ga Ma Pa Dha, Ma Pa Dha Ni. The backbone of serious alankar practice.',
+    notes: ['SA', 'RE', 'GA', 'MA', 'RE', 'GA', 'MA', 'PA', 'GA', 'MA', 'PA', 'DHA', 'MA', 'PA', 'DHA', 'NI'],
+    successMessage: 'Quad groups — four notes per breath, evenly spaced.',
+    estimatedMinutes: 8,
+  },
+  {
+    id: 'alankar-perm-drill',
+    lessonId: 'alankar-theory',
+    title: 'Permutation Drill',
+    description: 'A fixed scrambled order applied to every window — exactly how permutation alankars are drilled in class: 1-2-4-3 pattern repeated up the scale.',
+    notes: ['SA', 'RE', 'GA', 'PA', 'RE', 'GA', 'PA', 'DHA', 'GA', 'PA', 'DHA', 'NI'],
+    successMessage: 'Same scramble, new window — your fingers are memorizing patterns, not just notes.',
+    estimatedMinutes: 7,
+  },
+  {
+    id: 'alankar-palta-fast',
+    lessonId: 'alankar-theory',
+    title: 'Palta — Speed Round',
+    description: 'The classic palta figure played twice through, faster than usual. Only attempt this after the slow version is clean.',
+    notes: ['SA', 'RE', 'SA', 'RE', 'GA', 'RE', 'GA', 'MA', 'GA', 'MA', 'PA', 'MA', 'PA', 'DHA', 'PA', 'DHA', 'NI', 'DHA', 'NI', 'SA↑', 'NI'],
+    successMessage: 'Fast palta — clarity at speed is the real test of alankar mastery.',
+    estimatedMinutes: 6,
+    evaluationMode: 'ornament',
+    minHoldDuration: 0.08,
+    maxHoldDuration: 0.4,
+    pollInterval: 100,
+    confirmPolls: 1,
+  },
+
+  // ── taal-intro (expanded rhythm cycles) ──
+  {
+    id: 'taal-jhaptal',
+    lessonId: 'taal-intro',
+    title: 'Jhaptal — 10-Beat Cycle',
+    description: 'Jhaptal has 10 beats in a 2+3+2+3 feel. Play one swar per beat through the cycle and feel where sam lands.',
+    notes: ['SA', 'RE', 'GA', 'MA', 'PA', 'DHA', 'NI', 'SA', 'RE', 'SA'],
+    successMessage: 'Jhaptal — the asymmetric 10-beat cycle that dances differently from Teentaal.',
+    estimatedMinutes: 7,
+    evaluationMode: 'rhythm',
+    targetBpm: 70,
+  },
+  {
+    id: 'taal-rupak',
+    lessonId: 'taal-intro',
+    title: 'Rupak — 7-Beat Cycle',
+    description: 'Rupak is 7 beats (3+2+2) — the most common taal after Teentaal. The khali falls on beat 4.',
+    notes: ['SA', 'GA', 'MA', 'PA', 'DHA', 'MA', 'SA'],
+    successMessage: 'Rupak — short, lilting, and everywhere in light classical music.',
+    estimatedMinutes: 6,
+    evaluationMode: 'rhythm',
+    targetBpm: 80,
+  },
+  {
+    id: 'taal-dadra',
+    lessonId: 'taal-intro',
+    title: 'Dadra — 6-Beat Cycle',
+    description: 'Dadra is a gentle 6-beat cycle beloved in thumri and light genres. Feel the relaxed two-beat groupings.',
+    notes: ['SA', 'RE', 'GA', 'PA', 'DHA', 'SA'],
+    successMessage: 'Dadra — the easiest cycle to internalize; let it swing.',
+    estimatedMinutes: 6,
+    evaluationMode: 'rhythm',
+    targetBpm: 90,
+  },
+
+  // ── laya-tempo (expanded) ──
+  {
+    id: 'laya-acceleration',
+    lessonId: 'laya-tempo',
+    title: 'Acceleration Ladder',
+    description: 'Play the saptak once slowly, once medium, once fast — clean notes at every speed. Speed is earned, never forced.',
+    notes: ['SA', 'RE', 'GA', 'MA', 'PA', 'DHA', 'NI', 'SA↑', 'NI', 'DHA', 'PA', 'MA', 'GA', 'RE', 'SA'],
+    successMessage: 'Three speeds, one clean sound — laya control is coming along.',
+    estimatedMinutes: 7,
+  },
+
+  // ── aaroh-avaroh (expanded) ──
+  {
+    id: 'aaroh-avaroh-slow-link',
+    lessonId: 'aaroh-avaroh',
+    title: 'Sampurna — Slow Linked',
+    description: 'The full sampurna saptak with over a second per note. This is how alankars are born — never skip the slow version.',
+    notes: ['SA', 'RE', 'GA', 'MA', 'PA', 'DHA', 'NI', 'SA↑', 'NI', 'DHA', 'PA', 'MA', 'GA', 'RE', 'SA'],
+    successMessage: 'Slow and linked — the patience phase of every great bansuri player.',
+    estimatedMinutes: 10,
+    minHoldDuration: 1.2,
+  },
+  {
+    id: 'aaroh-octave-zigzag',
+    lessonId: 'aaroh-avaroh',
+    title: 'Octave Zigzag',
+    description: 'Bounce between madhya and taar saptak: lower Sa–Re–Ga then upper Sa–Ni–Dha, and back. Classic octave-jump drill.',
+    notes: ['SA', 'RE', 'GA', 'SA↑', 'NI', 'DHA', 'SA↑', 'SA', 'RE', 'GA', 'SA↑'],
+    successMessage: 'Octave jumps clean — your overblow is getting reliable.',
+    estimatedMinutes: 7,
+  },
+
+  // ── breath-tone (expanded) ──
+  {
+    id: 'breath-sa-marathon',
+    lessonId: 'breath-tone',
+    title: 'Sa Marathon — 10 Seconds',
+    description: 'Hold Sa for a full 10 seconds with perfectly steady pitch and volume. If the pitch wavers, you are pushing too hard.',
+    notes: ['SA'],
+    successMessage: 'Ten seconds of unwavering Sa — breath support is the bansuri player\'s superpower.',
+    estimatedMinutes: 4,
+    minHoldDuration: 10,
+    evaluationMode: 'long-tone',
   },
 ]
 

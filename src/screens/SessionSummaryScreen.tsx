@@ -41,6 +41,8 @@ export function SessionSummaryScreen() {
     }
   }, [activeSession, saveSession])
 
+  const [sortByAccuracy, setSortByAccuracy] = useState(false)
+
   if (!activeSession) {
     return (
       <Layout title="Session Summary" backTo="/">
@@ -52,7 +54,6 @@ export function SessionSummaryScreen() {
   const duration = (activeSession.endTime - activeSession.startTime) / 1000
   const { difficult, stable } = analyzeNotes(activeSession.noteResults)
   const accuracyByNote = groupAccuracy(activeSession.noteResults)
-  const [sortByAccuracy, setSortByAccuracy] = useState(false)
 
   // Look up the historical best average accuracy for the same exercise.
   // Exclude the current session (it was just saved above) by comparing IDs.
@@ -67,6 +68,8 @@ export function SessionSummaryScreen() {
         return s.guidedType === activeSession.guidedType && s.baseOctave === activeSession.baseOctave
       if (activeSession.mode === 'scale')
         return s.scaleDirection === activeSession.scaleDirection && s.baseOctave === activeSession.baseOctave
+      if (activeSession.mode === 'exercise')
+        return s.exerciseId === activeSession.exerciseId
       return true // difficult-notes / free — match by mode alone
     })
     if (past.length === 0) return null
@@ -90,6 +93,8 @@ export function SessionSummaryScreen() {
       navigate('/practice/free')
     } else if (mode === 'difficult-notes') {
       navigate('/practice/difficult-notes')
+    } else if (mode === 'exercise') {
+      navigate('/learn/exercises')
     } else {
       navigate('/')
     }
@@ -97,12 +102,14 @@ export function SessionSummaryScreen() {
 
   const handleRepeat = () => {
     if (!activeSession) return
-    const { mode, sargamId, alankarId, guidedType, scaleDirection, baseOctave } = activeSession
+    const { mode, sargamId, alankarId, guidedType, scaleDirection, baseOctave, exerciseId } = activeSession
     setActiveSession(null)
     if (mode === 'sargam' && sargamId) {
       navigate('/practice/sargam', { state: { autoStartId: sargamId, baseOctave } })
     } else if (mode === 'alankar' && alankarId) {
       navigate(`/practice/alankar/${alankarId}`)
+    } else if (mode === 'exercise' && exerciseId) {
+      navigate(`/learn/exercises/${exerciseId}`)
     } else if (mode === 'guided' && guidedType) {
       navigate('/practice/guided', { state: { autoStart: true, guidedType, baseOctave } })
     } else if (mode === 'scale' && scaleDirection) {
@@ -172,18 +179,21 @@ export function SessionSummaryScreen() {
         </div>
 
         {/* ── Exercise name (sargam / alankar) ───────────────── */}
-        {(activeSession.sargamName || activeSession.alankarName) && (
+        {(activeSession.sargamName || activeSession.alankarName || activeSession.exerciseName) && (
           <div className="bg-surface-raised border border-accent/20 rounded-2xl px-5 py-3 text-center">
             <p className="text-[11px] font-medium tracking-widest text-text-muted uppercase mb-0.5">
-              {activeSession.mode === 'alankar' ? 'Alankar' : 'Sargam'}
+              {activeSession.mode === 'alankar' ? 'Alankar' : activeSession.mode === 'exercise' ? 'Exercise' : 'Sargam'}
             </p>
             <p className="text-base font-bold text-accent">
-              {activeSession.alankarName || activeSession.sargamName}
+              {activeSession.alankarName || activeSession.sargamName || activeSession.exerciseName}
             </p>
-            {(activeSession.alankarScore !== undefined || activeSession.sargamScore !== undefined) && (
+            {(activeSession.alankarScore !== undefined || activeSession.sargamScore !== undefined || activeSession.exerciseScore !== undefined) && (
               <p className="text-xl font-bold mt-0.5 text-text">
-                {Math.round((activeSession.alankarScore ?? activeSession.sargamScore ?? 0))}% overall
+                {Math.round((activeSession.alankarScore ?? activeSession.sargamScore ?? activeSession.exerciseScore ?? 0))}% overall
               </p>
+            )}
+            {activeSession.completionMessage && (
+              <p className="text-sm text-accent mt-1">{activeSession.completionMessage}</p>
             )}
           </div>
         )}

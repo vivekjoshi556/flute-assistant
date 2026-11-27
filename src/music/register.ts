@@ -107,8 +107,8 @@ export function noteTargetLabel(target: NoteTarget, baseOctave = 5): string {
 /** How closely a played frequency matches a target note, octave, and variant. */
 export function matchToTarget(
   frequency: number,
-  detectedNote: IndianNote | null,
-  detectedOctave: number,
+  _detectedNote: IndianNote | null,
+  _detectedOctave: number,
   target: NoteTarget,
   fluteKey: FluteKey,
 ): { matches: boolean; centsOff: number } {
@@ -123,16 +123,10 @@ export function matchToTarget(
     return { matches: cents <= 40, centsOff: cents }
   }
 
-  if (detectedNote === target.note) {
-    if (detectedOctave > 0 && detectedOctave !== target.octave) {
-      return { matches: false, centsOff: cents }
-    }
-    return { matches: cents <= 40, centsOff: cents }
-  }
-
-  const freqMatches = cents <= 40
-  const noteMatches =
-    detectedNote === target.note &&
-    (detectedOctave <= 0 || detectedOctave === target.octave)
-  return { matches: noteMatches || freqMatches, centsOff: cents }
+  // For shuddha notes, frequency is the ground truth: cents already encode
+  // pitch AND octave (SA5 vs SA6 are ~1200 cents apart). The detected
+  // note/octave labels come from a smoothed pipeline that can lag real
+  // playing by a few hundred ms — vetoing on them rejects correct input
+  // during fast transitions (e.g. SA↔SA↑ inside long palta/alankar runs).
+  return { matches: cents <= 40, centsOff: cents }
 }

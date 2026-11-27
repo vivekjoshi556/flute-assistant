@@ -4,6 +4,10 @@ import type { AppSettings, PracticeSession, UserStats } from '../types'
 const SETTINGS_KEY = 'bansuri-settings'
 const STATS_KEY = 'bansuri-stats'
 
+/** How many raw sessions we keep for history/analytics. Scores live in
+ *  `exerciseScores` and are never pruned, so this only bounds storage. */
+const MAX_SESSIONS = 200
+
 const DEFAULT_SETTINGS: AppSettings = {
   fluteKey: 'C',
   bansuriType: 'middle',
@@ -18,6 +22,7 @@ const DEFAULT_STATS: UserStats = {
   lastSessionDuration: 0,
   lastPracticeDate: null,
   sessions: [],
+  exerciseScores: {},
 }
 
 function loadJSON<T>(key: string, fallback: T): T {
@@ -54,13 +59,51 @@ function yesterdayString(): string {
   return d.toISOString().slice(0, 10)
 }
 
+/** Stable key used in `stats.exerciseScores` for a session's target. */
+export function exerciseScoreKey(session: PracticeSession): string | null {
+  if (session.sargamId) return `sargam:${session.sargamId}`
+  if (session.alankarId) return `alankar:${session.alankarId}`
+  if (session.exerciseId) return `exercise:${session.exerciseId}`
+  if (session.guidedType) {
+    return `guided:${session.guidedType}:${session.baseOctave ?? ''}`
+  }
+  if (session.scaleDirection) {
+    return `scale:${session.scaleDirection}:${session.baseOctave ?? ''}`
+  }
+  if (session.mode === 'difficult-notes') return 'difficult-notes'
+  if (session.mode === 'free') return 'free'
+  return null
+}
+
+/** The headline score for a session (0-100). */
+export function sessionScore(session: PracticeSession): number {
+  return (
+    session.sargamScore ??
+    session.alankarScore ??
+    session.exerciseScore ??
+    session.averageAccuracy
+  )
+}
+
+function sessionDisplayName(session: PracticeSession): string | undefined {
+  return (
+    session.sargamName ??
+    session.alankarName ??
+    session.exerciseName ??
+    session.mode
+  )
+}
+
 export function useLocalStorage() {
   const [settings, setSettings] = useState<AppSettings>(() =>
     migrateSettings(loadJSON(SETTINGS_KEY, DEFAULT_SETTINGS)),
   )
-  const [stats, setStats] = useState<UserStats>(() =>
-    loadJSON(STATS_KEY, DEFAULT_STATS),
-  )
+  const [stats, setStats] = useState<UserStats>(() => {
+    const loaded = loadJSON(STATS_KEY, DEFAULT_STATS)
+    // Migrate older saves that predate the persistent score map.
+    if (!loaded.exerciseScores) loaded.exerciseScores = {}
+    return loaded
+  })
 
   useEffect(() => {
     localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings))
@@ -88,12 +131,33 @@ export function useLocalStorage() {
         streak = 1
       }
 
+      const score = sessionScore(session)
+      const scoreKey = exerciseScoreKey(session)
+
+      // Persistent per-exercise score history — never pruned. Raw sessions
+      // below are capped for storage, but best scores survive forever.
+      let exerciseScores = prev.exerciseScores
+      if (scoreKey && score > 0) {
+        const prevEntry = exerciseScores[scoreKey]
+        exerciseScores = {
+          ...exerciseScores,
+          [scoreKey]: {
+            best: Math.max(prevEntry?.best ?? 0, score),
+            last: score,
+            attempts: (prevEntry?.attempts ?? 0) + 1,
+            lastDate: today,
+            name: prevEntry?.name ?? sessionDisplayName(session),
+          },
+        }
+      }
+
       return {
         practiceStreak: streak,
         totalPracticeTime: prev.totalPracticeTime + duration,
         lastSessionDuration: duration,
         lastPracticeDate: today,
-        sessions: [session, ...prev.sessions].slice(0, 50),
+        sessions: [session, ...prev.sessions].slice(0, MAX_SESSIONS),
+        exerciseScores,
       }
     })
   }, [])

@@ -2,13 +2,14 @@ import { Link } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
 import { Layout } from '../components/Layout'
 import { formatDuration } from '../hooks/useLocalStorage'
+import { getExerciseById } from '../music/lessonExercises'
 import type { IndianNote } from '../types'
 
 export function ProgressScreen() {
   const { stats } = useApp()
 
   const accuracyByNote = computeAccuracyByNote(stats.sessions)
-  const sargamScores = computeSargamScores(stats.sessions)
+  const exerciseScores = computeExerciseScores(stats.exerciseScores)
 
   return (
     <Layout title="Progress" backTo="/">
@@ -29,14 +30,14 @@ export function ProgressScreen() {
         </div>
       </div>
 
-      {sargamScores.length > 0 && (
+      {exerciseScores.length > 0 && (
         <div className="bg-surface-raised border border-border rounded-xl p-4 mb-8">
           <h3 className="text-sm font-medium text-text-muted uppercase tracking-wider mb-4">
-            Sargam Scores
+            Exercise Scores
           </h3>
           <div className="space-y-3">
-            {sargamScores.map((s) => (
-              <div key={s.sargamId} className="flex items-center gap-3">
+            {exerciseScores.map((s) => (
+              <div key={s.key} className="flex items-center gap-3">
                 <span className="flex-1 text-sm font-medium truncate">{s.name}</span>
                 <div className="w-24 h-2 bg-surface-overlay rounded-full overflow-hidden">
                   <div
@@ -99,7 +100,7 @@ export function ProgressScreen() {
             >
               <div>
                 <p className="font-medium capitalize">
-                  {session.sargamName ?? session.mode.replace('-', ' ')}
+                  {session.sargamName ?? session.alankarName ?? session.exerciseName ?? session.mode.replace('-', ' ')}
                 </p>
                 <p className="text-xs text-text-muted">
                   {new Date(session.startTime).toLocaleDateString()}
@@ -147,32 +148,44 @@ function computeAccuracyByNote(
   return avg
 }
 
-function computeSargamScores(
-  sessions: {
-    sargamId?: string
-    sargamName?: string
-    sargamScore?: number
-  }[],
-) {
-  const map = new Map<
+function computeExerciseScores(
+  exerciseScores: Record<
     string,
-    { name: string; bestScore: number; attempts: number }
-  >()
-  for (const s of sessions) {
-    if (!s.sargamId || s.sargamScore === undefined) continue
-    const existing = map.get(s.sargamId)
-    if (existing) {
-      existing.bestScore = Math.max(existing.bestScore, s.sargamScore)
-      existing.attempts += 1
-    } else {
-      map.set(s.sargamId, {
-        name: s.sargamName ?? s.sargamId,
-        bestScore: s.sargamScore,
-        attempts: 1,
-      })
-    }
-  }
-  return Array.from(map.entries())
-    .map(([sargamId, data]) => ({ sargamId, ...data }))
+    { best: number; attempts: number; name?: string }
+  >,
+) {
+  return Object.entries(exerciseScores)
+    .map(([key, data]) => ({
+      key,
+      name: resolveScoreName(key, data.name),
+      bestScore: data.best,
+      attempts: data.attempts,
+    }))
     .sort((a, b) => b.bestScore - a.bestScore)
+}
+
+/** Turn a score-map key + stored name into a human-friendly label. */
+function resolveScoreName(key: string, stored?: string): string {
+  const [kind, ...rest] = key.split(':')
+  const id = rest.join(':')
+  if (kind === 'exercise') {
+    return getExerciseById(id)?.title ?? stored ?? id
+  }
+  if (stored && stored !== kind) return stored
+  switch (kind) {
+    case 'sargam':
+      return id
+    case 'alankar':
+      return id
+    case 'guided':
+      return `Guided ${id.split(':')[0] ?? ''}`.trim()
+    case 'scale':
+      return `Scale ${id.split(':')[0] ?? ''}`.trim()
+    case 'difficult-notes':
+      return 'Difficult Notes'
+    case 'free':
+      return 'Free Practice'
+    default:
+      return stored ?? key
+  }
 }

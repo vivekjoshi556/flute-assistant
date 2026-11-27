@@ -37,7 +37,7 @@ export interface NoteResult {
 
 export interface PracticeSession {
   id: string
-  mode: 'free' | 'guided' | 'scale' | 'sargam' | 'difficult-notes' | 'alankar'
+  mode: 'free' | 'guided' | 'scale' | 'sargam' | 'difficult-notes' | 'alankar' | 'exercise'
   startTime: number
   endTime: number
   averageAccuracy: number
@@ -49,9 +49,28 @@ export interface PracticeSession {
   alankarId?: string
   alankarName?: string
   alankarScore?: number
+  exerciseId?: string
+  exerciseName?: string
+  exerciseScore?: number
+  /** Optional celebratory message shown on the session summary. */
+  completionMessage?: string
   guidedType?: GuidedExerciseType
   scaleDirection?: 'ascending' | 'descending'
   baseOctave?: number
+}
+
+/** Rolling best-score record for a single exercise — never pruned. */
+export interface ExerciseScore {
+  /** Best score ever achieved (0-100) */
+  best: number
+  /** Most recent score (0-100) */
+  last: number
+  /** Number of scored sessions */
+  attempts: number
+  /** ISO date (YYYY-MM-DD) of the most recent session */
+  lastDate: string | null
+  /** Display name captured from the first session that created this entry */
+  name?: string
 }
 
 export interface UserStats {
@@ -60,6 +79,8 @@ export interface UserStats {
   lastSessionDuration: number
   lastPracticeDate: string | null
   sessions: PracticeSession[]
+  /** Best-score history per exercise, keyed `${kind}:${id}` — persists forever. */
+  exerciseScores: Record<string, ExerciseScore>
 }
 
 export type GuidedExerciseType =

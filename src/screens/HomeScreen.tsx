@@ -5,6 +5,7 @@ import { formatDuration } from '../hooks/useLocalStorage'
 import { BANSURI_TYPES } from '../types'
 import { useVoiceNavigation } from '../hooks/useVoiceNavigation'
 import { LESSON_EXERCISES } from '../music/lessonExercises'
+import { targetNavState, targetPath } from '../music/course'
 
 interface NavItem {
   to: string
@@ -100,6 +101,9 @@ export function HomeScreen() {
         {/* Main Content */}
         <div className="flex-1 space-y-8">
 
+          {/* Today's guided practice */}
+          <TodayCard />
+
           {/* Learn — full width, two cards side by side */}
           <section>
             <SectionLabel>Learn</SectionLabel>
@@ -155,6 +159,59 @@ export function HomeScreen() {
         </div>
       </div>
     </div>
+  )
+}
+
+function TodayCard() {
+  const { course } = useApp()
+  const navigate = useNavigate()
+  const today = course.todayStep
+  const warmup = course.warmupAlankar
+
+  return (
+    <section className="rounded-2xl border border-accent/25 bg-accent/5 p-5">
+      <div className="flex items-center justify-between mb-3">
+        <h2 className="text-[11px] font-semibold uppercase tracking-widest text-accent">
+          Today's Practice
+        </h2>
+        <Link to="/course" className="text-xs text-accent hover:underline">
+          Full path →
+        </Link>
+      </div>
+      <div className="space-y-2">
+        <div className="flex items-center gap-3">
+          <span className="text-lg">🔥</span>
+          <p className="flex-1 text-sm text-text">
+            <span className="text-text-muted">Warm-up:</span> {warmup.label}
+            {course.warmupStreak > 0 && (
+              <span className="text-text-muted"> · {course.warmupStreak}d streak</span>
+            )}
+          </p>
+          <button
+            onClick={() => navigate(`/practice/alankar/${warmup.id}`)}
+            className="shrink-0 rounded-lg border border-accent/30 bg-accent/10 px-3 py-1.5 text-xs font-medium text-accent hover:bg-accent/20 transition-colors"
+          >
+            Alankar
+          </button>
+        </div>
+        {today && (
+          <div className="flex items-center gap-3">
+            <span className="text-lg">{today.icon}</span>
+            <p className="flex-1 min-w-0 text-sm text-text truncate">
+              <span className="text-text-muted">Next step:</span> {today.title}
+            </p>
+            <button
+              onClick={() =>
+                navigate(targetPath(today.target), { state: targetNavState(today.target) })
+              }
+              className="shrink-0 rounded-lg bg-accent px-3 py-1.5 text-xs font-semibold text-surface hover:bg-accent-soft transition-colors"
+            >
+              Practice
+            </button>
+          </div>
+        )}
+      </div>
+    </section>
   )
 }
 

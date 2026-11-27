@@ -203,9 +203,7 @@ export function SargamPracticeScreen() {
   }, [practice.phase])
 
   const bestScoreForSargam = (id: string) => {
-    const sessions = stats.sessions.filter((s) => s.sargamId === id && s.sargamScore)
-    if (sessions.length === 0) return null
-    return Math.max(...sessions.map((s) => s.sargamScore ?? 0))
+    return stats.exerciseScores[`sargam:${id}`]?.best ?? null
   }
 
   if (!started) {

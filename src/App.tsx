@@ -17,6 +17,7 @@ import { LessonDetailScreen } from './screens/LessonDetailScreen'
 import { LessonExercisesScreen } from './screens/LessonExercisesScreen'
 import { LessonExerciseDetailScreen } from './screens/LessonExerciseDetailScreen'
 import { AlankarPracticeScreen } from './screens/AlankarPracticeScreen'
+import { CourseScreen } from './screens/CourseScreen'
 import type { PracticeSession } from './types'
 
 function OnboardingGuard({ children }: { children: React.ReactNode }) {
@@ -87,6 +88,14 @@ function AppRoutes() {
         element={
           <OnboardingGuard>
             <ProgressScreen />
+          </OnboardingGuard>
+        }
+      />
+      <Route
+        path="/course"
+        element={
+          <OnboardingGuard>
+            <CourseScreen />
           </OnboardingGuard>
         }
       />

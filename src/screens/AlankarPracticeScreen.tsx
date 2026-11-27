@@ -139,13 +139,11 @@ export function AlankarPracticeScreen() {
   }
 
   const bestScoreForAlankar = (id: string) => {
-    const sessions = stats.sessions.filter(
-      (s) =>
-        (s.alankarId === id && s.alankarScore !== undefined) ||
-        (s.sargamId === id && s.sargamScore !== undefined)
-    )
-    if (sessions.length === 0) return null
-    return Math.max(...sessions.map((s) => s.alankarScore ?? s.sargamScore ?? 0))
+    // Alankar sessions may be recorded under either key depending on era.
+    const a = stats.exerciseScores[`alankar:${id}`]?.best ?? 0
+    const s = stats.exerciseScores[`sargam:${id}`]?.best ?? 0
+    const best = Math.max(a, s)
+    return best > 0 ? best : null
   }
 
   // --- Practice view ---

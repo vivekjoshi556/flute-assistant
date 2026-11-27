@@ -1,6 +1,7 @@
-import { createContext, useContext, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, type ReactNode } from 'react'
 import type { AppSettings, PracticeSession, UserStats } from '../types'
 import { useLocalStorage } from '../hooks/useLocalStorage'
+import { useCourseProgress, type UseCourseReturn } from '../hooks/useCourse'
 
 interface AppContextValue {
   settings: AppSettings
@@ -9,6 +10,8 @@ interface AppContextValue {
   saveSession: (session: PracticeSession) => void
   activeSession: PracticeSession | null
   setActiveSession: (session: PracticeSession | null) => void
+  /** Guided-course progress (daily warm-up + staged steps). */
+  course: UseCourseReturn
 }
 
 const AppContext = createContext<AppContextValue | null>(null)
@@ -22,7 +25,18 @@ export function AppProvider({
   activeSession: PracticeSession | null
   setActiveSession: (session: PracticeSession | null) => void
 }) {
-  const { settings, stats, updateSettings, saveSession } = useLocalStorage()
+  const { settings, stats, updateSettings, saveSession: saveStatsSession } = useLocalStorage()
+  const course = useCourseProgress()
+  const recordCourseSession = course.recordSession
+
+  // Every finished session feeds both stats (scores/history) and the course.
+  const saveSession = useCallback(
+    (session: PracticeSession) => {
+      saveStatsSession(session)
+      recordCourseSession(session)
+    },
+    [saveStatsSession, recordCourseSession],
+  )
 
   return (
     <AppContext.Provider
@@ -33,6 +47,7 @@ export function AppProvider({
         saveSession,
         activeSession,
         setActiveSession,
+        course,
       }}
     >
       {children}

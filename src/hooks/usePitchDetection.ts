@@ -11,6 +11,10 @@ const PLAYING_ON_FRAMES = 3
 const PLAYING_OFF_FRAMES = 12
 const STABILITY_WINDOW = 100
 const FREQ_HOLD_MS = 400
+// Consecutive frames that must agree on a NEW note before the displayed
+// note/octave switches. ~3 frames ≈ 130 ms — enough to reject single-frame
+// pitch glitches without making transitions feel laggy.
+const NOTE_CHANGE_FRAMES = 3
 
 interface RawPitch {
   frequency: number
@@ -43,7 +47,12 @@ export function usePitchDetection(fluteKey: FluteKey, enabled: boolean) {
   const lastFreqTimeRef = useRef(0)
   const smoothedNoteRef = useRef<IndianNote | null>(null)
   const smoothedOctaveRef = useRef(0)
-  const noteHoldCountRef = useRef(0)
+  // Pending note-change debounce: the new note must be detected on
+  // NOTE_CHANGE_FRAMES consecutive frames before we switch to it.
+  const pendingNoteRef = useRef<IndianNote | null>(null)
+  const pendingOctaveRef = useRef(0)
+  const pendingNoteCountRef = useRef(0)
+  const startGenerationRef = useRef(0)
   const historyRef = useRef<RawPitch[]>([])
   const playingOnRef = useRef(0)
   const playingOffRef = useRef(0)
@@ -81,7 +90,9 @@ export function usePitchDetection(fluteKey: FluteKey, enabled: boolean) {
           isPlayingRef.current = false
           smoothedNoteRef.current = null
           smoothedOctaveRef.current = 0
-          noteHoldCountRef.current = 0
+          pendingNoteRef.current = null
+          pendingOctaveRef.current = 0
+          pendingNoteCountRef.current = 0
           smoothedFreqRef.current = 0
           lastFreqRef.current = 0
         }
@@ -157,18 +168,27 @@ export function usePitchDetection(fluteKey: FluteKey, enabled: boolean) {
         smoothedOctaveRef.current === detected.octave
 
       if (sameNote) {
-        noteHoldCountRef.current = Math.min(20, noteHoldCountRef.current + 2)
-      } else if (noteHoldCountRef.current >= 8) {
-        noteHoldCountRef.current = Math.max(0, noteHoldCountRef.current - 1)
-        if (noteHoldCountRef.current < 8) {
+        pendingNoteRef.current = null
+        pendingOctaveRef.current = 0
+        pendingNoteCountRef.current = 0
+      } else {
+        const pendingMatches =
+          pendingNoteRef.current === detected.note &&
+          pendingOctaveRef.current === detected.octave
+        if (pendingMatches) {
+          pendingNoteCountRef.current += 1
+        } else {
+          pendingNoteRef.current = detected.note
+          pendingOctaveRef.current = detected.octave
+          pendingNoteCountRef.current = 1
+        }
+        if (pendingNoteCountRef.current >= NOTE_CHANGE_FRAMES) {
           smoothedNoteRef.current = detected.note
           smoothedOctaveRef.current = detected.octave
-          noteHoldCountRef.current = 8
+          pendingNoteRef.current = null
+          pendingOctaveRef.current = 0
+          pendingNoteCountRef.current = 0
         }
-      } else {
-        smoothedNoteRef.current = detected.note
-        smoothedOctaveRef.current = detected.octave
-        noteHoldCountRef.current = 8
       }
 
       setReading({
@@ -191,6 +211,12 @@ export function usePitchDetection(fluteKey: FluteKey, enabled: boolean) {
   )
 
   const start = useCallback(async () => {
+    // Guard against overlapping starts (StrictMode double-effects, quick
+    // enable/disable toggles): any in-flight start from an older generation
+    // must release its stream/context instead of leaking the microphone.
+    const generation = ++startGenerationRef.current
+    const isStale = () => generation !== startGenerationRef.current
+
     try {
       setError(null)
       const stream = await navigator.mediaDevices.getUserMedia({
@@ -200,12 +226,28 @@ export function usePitchDetection(fluteKey: FluteKey, enabled: boolean) {
           autoGainControl: false,
         },
       })
+      if (isStale()) {
+        stream.getTracks().forEach((t) => t.stop())
+        return
+      }
       streamRef.current = stream
 
       const ctx = new AudioContext()
+      if (isStale()) {
+        stream.getTracks().forEach((t) => t.stop())
+        ctx.close()
+        return
+      }
       audioContextRef.current = ctx
 
       await ctx.audioWorklet.addModule(getWorkletUrl())
+      if (isStale()) {
+        stream.getTracks().forEach((t) => t.stop())
+        ctx.close()
+        audioContextRef.current = null
+        streamRef.current = null
+        return
+      }
 
       const source = ctx.createMediaStreamSource(stream)
       const worklet = new AudioWorkletNode(ctx, 'pitch-processor')
@@ -220,6 +262,7 @@ export function usePitchDetection(fluteKey: FluteKey, enabled: boolean) {
 
       setIsListening(true)
     } catch (err) {
+      if (isStale()) return
       setError(
         err instanceof Error
           ? err.message
@@ -229,6 +272,7 @@ export function usePitchDetection(fluteKey: FluteKey, enabled: boolean) {
   }, [processRaw])
 
   const stop = useCallback(() => {
+    startGenerationRef.current += 1
     streamRef.current?.getTracks().forEach((t) => t.stop())
     audioContextRef.current?.close()
     streamRef.current = null
@@ -237,7 +281,9 @@ export function usePitchDetection(fluteKey: FluteKey, enabled: boolean) {
     lastFreqRef.current = 0
     smoothedNoteRef.current = null
     smoothedOctaveRef.current = 0
-    noteHoldCountRef.current = 0
+    pendingNoteRef.current = null
+    pendingOctaveRef.current = 0
+    pendingNoteCountRef.current = 0
     playingOnRef.current = 0
     playingOffRef.current = 0
     isPlayingRef.current = false

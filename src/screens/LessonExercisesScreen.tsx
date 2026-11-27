@@ -1,5 +1,6 @@
 import { useNavigate } from 'react-router-dom'
 import { Layout } from '../components/Layout'
+import { useApp } from '../context/AppContext'
 import {
   getExercisesGroupedByLesson,
   getExercisesByLesson,
@@ -8,6 +9,7 @@ import { MODULES, getLessonById } from '../music/lessons'
 
 export function LessonExercisesScreen() {
   const navigate = useNavigate()
+  const { stats } = useApp()
   const grouped = getExercisesGroupedByLesson()
 
   const moduleForLesson = (lessonId: string) =>
@@ -63,7 +65,15 @@ export function LessonExercisesScreen() {
                       </p>
                     </div>
                     <div className="shrink-0 text-right">
-                      <span className="text-xs text-text-muted">{ex.estimatedMinutes} min</span>
+                      {(() => {
+                        const best = stats.exerciseScores[`exercise:${ex.id}`]?.best
+                        return best !== undefined ? (
+                          <span className="text-xs font-semibold text-accent">
+                            Best {Math.round(best)}%
+                          </span>
+                        ) : null
+                      })()}
+                      <span className="text-xs text-text-muted block">{ex.estimatedMinutes} min</span>
                       <span className="mt-1 block text-text-muted group-hover:text-accent">
                         →
                       </span>

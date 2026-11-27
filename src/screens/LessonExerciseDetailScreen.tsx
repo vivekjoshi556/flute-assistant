@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef } from 'react'
-import { useParams, Link } from 'react-router-dom'
+import { useParams, Link, useNavigate } from 'react-router-dom'
 import { Layout } from '../components/Layout'
 import { PracticeLayout } from '../components/PracticeLayout'
 import { useTargetPractice } from '../hooks/useTargetPractice'
@@ -10,7 +10,8 @@ import { exerciseNotesToTargets } from '../music/noteVariants'
 
 export function LessonExerciseDetailScreen() {
   const { exerciseId } = useParams<{ exerciseId: string }>()
-  const { settings } = useApp()
+  const { settings, setActiveSession } = useApp()
+  const navigate = useNavigate()
 
   const exercise = exerciseId ? getExerciseById(exerciseId) : undefined
   const lesson = exercise ? getLessonById(exercise.lessonId) : undefined
@@ -27,6 +28,7 @@ export function LessonExerciseDetailScreen() {
     targets,
     enabled: !!exercise,
     minHoldDuration: exercise?.minHoldDuration,
+    maxHoldDuration: exercise?.maxHoldDuration,
     toleranceCents: exercise?.toleranceCents,
     pollInterval: exercise?.pollInterval,
     confirmPolls: exercise?.confirmPolls,
@@ -50,6 +52,33 @@ export function LessonExerciseDetailScreen() {
     window.scrollTo(0, 0)
   }, [exerciseId])
 
+  // On completion, hand off to the shared session-summary screen — same as
+  // sargam/alankar/guided. The summary screen persists the session itself.
+  const finishedRef = useRef(false)
+  useEffect(() => {
+    if (practice.phase === 'play') {
+      finishedRef.current = false
+      return
+    }
+    if (practice.phase === 'done' && !finishedRef.current && exercise) {
+      finishedRef.current = true
+      const session = practice.buildSession('exercise', {
+        exerciseId: exercise.id,
+        exerciseName: exercise.title,
+        exerciseScore:
+          practice.noteResults.length > 0
+            ? practice.noteResults.reduce((a, r) => a + r.accuracy, 0) /
+              practice.noteResults.length
+            : 0,
+        completionMessage: exercise.successMessage,
+        baseOctave: settings.baseOctave,
+      })
+      setActiveSession(session)
+      navigate('/session-summary')
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [practice.phase])
+
   if (!exercise || !lesson) {
     return (
       <Layout title="Not Found" backTo="/learn/exercises">
@@ -57,8 +86,6 @@ export function LessonExerciseDetailScreen() {
       </Layout>
     )
   }
-
-  const isComplete = practice.phase === 'done'
 
   return (
     <Layout title={exercise.title} backTo="/learn/exercises" showMicHint>
@@ -73,56 +100,33 @@ export function LessonExerciseDetailScreen() {
           <span className="text-text-muted">{exercise.description}</span>
         </div>
 
-        {!isComplete ? (
-          <PracticeLayout
-            target={practice.target}
-            targetSequence={targets}
-            currentIndex={practice.currentIndex}
-            reading={practice.reading}
-            chartPoints={practice.chartPoints}
-            feedback={practice.feedback}
-            targetCents={practice.targetCents}
-            fluteKey={settings.fluteKey}
-            baseOctave={settings.baseOctave}
-            showHints={practice.showHints}
-            hintsAvailable
-            showMetronome={exercise?.evaluationMode === 'rhythm'}
-            targetBpm={exercise?.targetBpm}
-            statusLabel="Play"
-            footer={
-              <div className="flex justify-center pt-2">
-                <button
-                  type="button"
-                  onClick={() => practice.finishEarly()}
-                  className="rounded-full border border-border px-6 py-2.5 text-sm text-text-muted transition-colors hover:text-text"
-                >
-                  Stop Exercise
-                </button>
-              </div>
-            }
-          />
-        ) : (
-          <div className="rounded-2xl border border-accent/30 bg-accent/10 p-8 text-center">
-            <div className="mb-3 text-4xl">🌟</div>
-            <h2 className="text-xl font-bold text-text">Exercise Complete</h2>
-            <p className="mt-2 text-accent">{exercise.successMessage}</p>
-            <div className="mt-6 flex flex-wrap justify-center gap-3">
+        <PracticeLayout
+          target={practice.target}
+          targetSequence={targets}
+          currentIndex={practice.currentIndex}
+          reading={practice.reading}
+          chartPoints={practice.chartPoints}
+          feedback={practice.feedback}
+          targetCents={practice.targetCents}
+          fluteKey={settings.fluteKey}
+          baseOctave={settings.baseOctave}
+          showHints={practice.showHints}
+          hintsAvailable
+          showMetronome={exercise?.evaluationMode === 'rhythm'}
+          targetBpm={exercise?.targetBpm}
+          statusLabel="Play"
+          footer={
+            <div className="flex justify-center pt-2">
               <button
                 type="button"
-                onClick={() => practice.start()}
-                className="rounded-full bg-accent px-6 py-2.5 font-semibold text-surface-raised hover:brightness-110"
+                onClick={() => navigate('/learn/exercises')}
+                className="rounded-full border border-border px-6 py-2.5 text-sm text-text-muted transition-colors hover:text-text"
               >
-                Practice Again
+                Stop Exercise
               </button>
-              <Link
-                to="/learn/exercises"
-                className="rounded-full border border-border px-6 py-2.5 text-sm text-text-muted hover:text-text"
-              >
-                All Exercises
-              </Link>
             </div>
-          </div>
-        )}
+          }
+        />
 
         {practice.error && (
           <p className="text-center text-sm text-danger">{practice.error}</p>
