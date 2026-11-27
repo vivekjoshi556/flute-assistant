@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useRef } from 'react'
-import { useParams, Link, useNavigate } from 'react-router-dom'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { useParams, Link, useNavigate, useLocation } from 'react-router-dom'
 import { Layout } from '../components/Layout'
 import { PracticeLayout } from '../components/PracticeLayout'
 import { useTargetPractice } from '../hooks/useTargetPractice'
@@ -7,11 +7,24 @@ import { useApp } from '../context/AppContext'
 import { getExerciseById } from '../music/lessonExercises'
 import { getLessonById } from '../music/lessons'
 import { exerciseNotesToTargets } from '../music/noteVariants'
+import {
+  loadLongToneProgress,
+  nextLongToneLevel,
+  LONG_TONE_DAYS_REQUIRED,
+  type LongToneProgress,
+} from '../music/longTone'
 
 export function LessonExerciseDetailScreen() {
   const { exerciseId } = useParams<{ exerciseId: string }>()
   const { settings, setActiveSession } = useApp()
   const navigate = useNavigate()
+  const location = useLocation()
+  const [returnTo] = useState(() =>
+    typeof location.state?.from === 'string' ? location.state.from : '/learn/exercises',
+  )
+  // Read fresh on every render — cheap localStorage read, always current
+  // after a session is recorded on the summary screen.
+  const longToneProgress = loadLongToneProgress()
 
   const exercise = exerciseId ? getExerciseById(exerciseId) : undefined
   const lesson = exercise ? getLessonById(exercise.lessonId) : undefined
@@ -27,7 +40,10 @@ export function LessonExerciseDetailScreen() {
     fluteKey: settings.fluteKey,
     targets,
     enabled: !!exercise,
-    minHoldDuration: exercise?.minHoldDuration,
+    minHoldDuration:
+      exercise?.evaluationMode === 'long-tone'
+        ? Math.max(longToneProgress.targetSeconds, exercise.minHoldDuration ?? 0)
+        : exercise?.minHoldDuration,
     maxHoldDuration: exercise?.maxHoldDuration,
     toleranceCents: exercise?.toleranceCents,
     pollInterval: exercise?.pollInterval,
@@ -35,6 +51,7 @@ export function LessonExerciseDetailScreen() {
     evaluationMode: exercise?.evaluationMode,
     stabilityThreshold: exercise?.stabilityThreshold,
     targetBpm: exercise?.targetBpm,
+    baseOctave: settings.baseOctave,
   })
 
   useEffect(() => {
@@ -72,6 +89,7 @@ export function LessonExerciseDetailScreen() {
             : 0,
         completionMessage: exercise.successMessage,
         baseOctave: settings.baseOctave,
+        returnTo,
       })
       setActiveSession(session)
       navigate('/session-summary')
@@ -81,14 +99,14 @@ export function LessonExerciseDetailScreen() {
 
   if (!exercise || !lesson) {
     return (
-      <Layout title="Not Found" backTo="/learn/exercises">
+      <Layout title="Not Found" backTo={returnTo}>
         <div className="p-8 text-center text-text-muted">Exercise not found.</div>
       </Layout>
     )
   }
 
   return (
-    <Layout title={exercise.title} backTo="/learn/exercises" showMicHint>
+    <Layout title={exercise.title} backTo={returnTo} showMicHint>
       <div className="space-y-4 pb-8">
         <div className="flex flex-wrap items-center gap-3 text-sm">
           <Link
@@ -99,6 +117,16 @@ export function LessonExerciseDetailScreen() {
           </Link>
           <span className="text-text-muted">{exercise.description}</span>
         </div>
+
+        {exercise.evaluationMode === 'long-tone' && (
+          <LongToneProgressCard
+            progress={longToneProgress}
+            effectiveTarget={Math.max(
+              longToneProgress.targetSeconds,
+              exercise.minHoldDuration ?? 0,
+            )}
+          />
+        )}
 
         <PracticeLayout
           target={practice.target}
@@ -119,7 +147,7 @@ export function LessonExerciseDetailScreen() {
             <div className="flex justify-center pt-2">
               <button
                 type="button"
-                onClick={() => navigate('/learn/exercises')}
+                onClick={() => navigate(returnTo)}
                 className="rounded-full border border-border px-6 py-2.5 text-sm text-text-muted transition-colors hover:text-text"
               >
                 Stop Exercise
@@ -133,5 +161,39 @@ export function LessonExerciseDetailScreen() {
         )}
       </div>
     </Layout>
+  )
+}
+
+function LongToneProgressCard({
+  progress,
+  effectiveTarget,
+}: {
+  progress: LongToneProgress
+  effectiveTarget: number
+}) {
+  const next = nextLongToneLevel(effectiveTarget)
+  const pct = Math.min(100, (progress.daysAtLevel / LONG_TONE_DAYS_REQUIRED) * 100)
+  return (
+    <div className="rounded-xl border border-accent/25 bg-accent/5 px-4 py-3">
+      <div className="flex items-center justify-between gap-3">
+        <p className="text-sm font-semibold text-text">
+          🎯 Hold goal: <span className="text-accent">{effectiveTarget}s</span> per note
+        </p>
+        <p className="text-xs text-text-muted whitespace-nowrap">
+          {progress.daysAtLevel}/{LONG_TONE_DAYS_REQUIRED} days
+          {next ? ` · next ${next}s` : ' · max level'}
+        </p>
+      </div>
+      <div className="mt-2 h-1.5 rounded-full bg-surface-overlay overflow-hidden">
+        <div
+          className="h-full rounded-full bg-accent transition-all"
+          style={{ width: `${pct}%` }}
+        />
+      </div>
+      <p className="mt-1.5 text-[11px] text-text-muted">
+        Hold every note for the full {effectiveTarget}s on{' '}
+        {LONG_TONE_DAYS_REQUIRED} consecutive days to unlock the next level — it never goes down.
+      </p>
+    </div>
   )
 }

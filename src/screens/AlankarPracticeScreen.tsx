@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useNavigate, useParams, useLocation } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
 import { Layout } from '../components/Layout'
 import { PracticeLayout } from '../components/PracticeLayout'
@@ -13,15 +13,6 @@ import {
   type AlankarDifficulty,
 } from '../music/alankars'
 import { noteTargetLabel } from '../music/register'
-import type { Register } from '../music/register'
-
-function getRegisterOptions(baseOctave: number) {
-  return [
-    { value: 'lower' as Register, label: 'Lower', octave: baseOctave - 1 },
-    { value: 'middle' as Register, label: 'Middle', octave: baseOctave },
-    { value: 'higher' as Register, label: 'Higher', octave: baseOctave + 1 },
-  ]
-}
 
 const DIFFICULTY_COLORS: Record<AlankarDifficulty, string> = {
   beginner: 'bg-accent/15 text-accent border-accent/30',
@@ -41,9 +32,12 @@ export function AlankarPracticeScreen() {
   const { alankarId } = useParams<{ alankarId?: string }>()
   const { settings, setActiveSession, stats } = useApp()
   const navigate = useNavigate()
-  const registerOptions = getRegisterOptions(settings.baseOctave)
+  const location = useLocation()
+  const baseOctave = settings.baseOctave
+  const [returnTo] = useState(() =>
+    typeof location.state?.from === 'string' ? location.state.from : '/practice/alankar',
+  )
 
-  const [baseOctave, setBaseOctave] = useState(settings.baseOctave)
   const [selected, setSelected] = useState<Alankar | null>(null)
   const [started, setStarted] = useState(false)
   const [collapsedCategories, setCollapsedCategories] = useState<Set<AlankarCategory>>(new Set())
@@ -59,6 +53,7 @@ export function AlankarPracticeScreen() {
     fluteKey: settings.fluteKey,
     targets,
     enabled: started && !!selected,
+    baseOctave,
   })
 
   // Handle pending start after state updates
@@ -106,7 +101,7 @@ export function AlankarPracticeScreen() {
     practice.finishEarly()
     setStarted(false)
     setSelected(null)
-    navigate('/practice/alankar')
+    navigate(returnTo)
   }
 
   const finishSession = () => {
@@ -121,6 +116,7 @@ export function AlankarPracticeScreen() {
             practice.noteResults.length
           : 0,
       baseOctave,
+      returnTo,
     })
     setActiveSession(session)
     navigate('/session-summary')
@@ -189,24 +185,6 @@ export function AlankarPracticeScreen() {
       <p className="text-text-muted text-center mb-6">
         Practice structured note patterns — build finger memory and musical agility.
       </p>
-
-      {/* Register selector */}
-      <div className="flex justify-center gap-2 mb-6">
-        {registerOptions.map((opt) => (
-          <button
-            key={opt.value}
-            type="button"
-            onClick={() => setBaseOctave(opt.octave)}
-            className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${
-              baseOctave === opt.octave
-                ? 'bg-accent/20 text-accent border border-accent/40'
-                : 'bg-surface-raised border border-border text-text-muted hover:text-text'
-            }`}
-          >
-            {opt.label}
-          </button>
-        ))}
-      </div>
 
       {/* Category sections */}
       <div className="space-y-4 pb-16">

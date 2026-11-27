@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, type ReactNode } from 'react'
 import type { AppSettings, PracticeSession, UserStats } from '../types'
 import { useLocalStorage } from '../hooks/useLocalStorage'
 import { useCourseProgress, type UseCourseReturn } from '../hooks/useCourse'
+import { recordLongToneSession } from '../music/longTone'
 
 interface AppContextValue {
   settings: AppSettings
@@ -34,6 +35,7 @@ export function AppProvider({
     (session: PracticeSession) => {
       saveStatsSession(session)
       recordCourseSession(session)
+      recordLongToneSession(session)
     },
     [saveStatsSession, recordCourseSession],
   )

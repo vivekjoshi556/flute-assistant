@@ -3,8 +3,9 @@ import { useEffect, useRef, useMemo, useState } from 'react'
 import { useApp } from '../context/AppContext'
 import { Layout } from '../components/Layout'
 import { formatDuration } from '../hooks/useLocalStorage'
-import type { IndianNote } from '../types'
+import type { IndianNote, PracticeSession } from '../types'
 import { useVoiceNavigation } from '../hooks/useVoiceNavigation'
+import { formatNotationNote } from '../music/notation'
 
 export function SessionSummaryScreen() {
   const { activeSession, saveSession, setActiveSession, settings, stats } = useApp()
@@ -77,49 +78,47 @@ export function SessionSummaryScreen() {
   })()
   const isNewBest = historicalBest !== null && activeSession.averageAccuracy > historicalBest
 
+  const fallbackPath = (mode: PracticeSession['mode']): string => {
+    switch (mode) {
+      case 'sargam': return '/practice/sargam'
+      case 'alankar': return '/practice/alankar'
+      case 'guided': return '/practice/guided'
+      case 'scale': return '/scale-trainer'
+      case 'free': return '/practice/free'
+      case 'difficult-notes': return '/practice/difficult-notes'
+      case 'exercise': return '/learn/exercises'
+      default: return '/'
+    }
+  }
+
   const handleDone = () => {
     if (!activeSession) return
-    const mode = activeSession.mode
+    const back = activeSession.returnTo ?? fallbackPath(activeSession.mode)
     setActiveSession(null)
-    if (mode === 'sargam') {
-      navigate('/practice/sargam')
-    } else if (mode === 'alankar') {
-      navigate('/practice/alankar')
-    } else if (mode === 'guided') {
-      navigate('/practice/guided')
-    } else if (mode === 'scale') {
-      navigate('/scale-trainer')
-    } else if (mode === 'free') {
-      navigate('/practice/free')
-    } else if (mode === 'difficult-notes') {
-      navigate('/practice/difficult-notes')
-    } else if (mode === 'exercise') {
-      navigate('/learn/exercises')
-    } else {
-      navigate('/')
-    }
+    navigate(back)
   }
 
   const handleRepeat = () => {
     if (!activeSession) return
     const { mode, sargamId, alankarId, guidedType, scaleDirection, baseOctave, exerciseId } = activeSession
+    const from = activeSession.returnTo ?? fallbackPath(mode)
     setActiveSession(null)
     if (mode === 'sargam' && sargamId) {
-      navigate('/practice/sargam', { state: { autoStartId: sargamId, baseOctave } })
+      navigate('/practice/sargam', { state: { autoStartId: sargamId, baseOctave, from } })
     } else if (mode === 'alankar' && alankarId) {
-      navigate(`/practice/alankar/${alankarId}`)
+      navigate(`/practice/alankar/${alankarId}`, { state: { from } })
     } else if (mode === 'exercise' && exerciseId) {
-      navigate(`/learn/exercises/${exerciseId}`)
+      navigate(`/learn/exercises/${exerciseId}`, { state: { from } })
     } else if (mode === 'guided' && guidedType) {
-      navigate('/practice/guided', { state: { autoStart: true, guidedType, baseOctave } })
+      navigate('/practice/guided', { state: { autoStart: true, guidedType, baseOctave, from } })
     } else if (mode === 'scale' && scaleDirection) {
-      navigate('/scale-trainer', { state: { autoStart: true, direction: scaleDirection, baseOctave } })
+      navigate('/scale-trainer', { state: { autoStart: true, direction: scaleDirection, baseOctave, from } })
     } else if (mode === 'free') {
-      navigate('/practice/free')
+      navigate('/practice/free', { state: { from } })
     } else if (mode === 'difficult-notes') {
-      navigate('/practice/difficult-notes', { state: { autoStart: true } })
+      navigate('/practice/difficult-notes', { state: { autoStart: true, from } })
     } else {
-      navigate('/')
+      navigate(from)
     }
   }
 
@@ -358,27 +357,21 @@ export function SessionSummaryScreen() {
 const NOTE_SEQUENCE: IndianNote[] = ['SA', 'RE', 'GA', 'MA', 'PA', 'DHA', 'NI']
 
 /**
- * Build a display key for a note result.
- * Notes with an octave strictly above the first result's octave get a ↑ suffix.
- * Komal/teevra variants are preserved with lowercase or ↑ modifiers.
+ * Build a display label for a note result in canonical sargam notation:
+ * dot above = higher octave, dot below = lower, (k) komal, (t) teevra.
  */
 function noteKey(
   note: IndianNote,
-  octave?: number,
-  baseOctave?: number,
-  variant?: 'shuddha' | 'komal' | 'teevra',
+  octave: number | undefined,
+  baseOctave: number | undefined,
+  variant: 'shuddha' | 'komal' | 'teevra' | undefined,
 ): string {
-  let base = note
-  if (variant === 'komal') {
-    base = note.charAt(0) + note.slice(1).toLowerCase() as IndianNote
-  } else if (variant === 'teevra') {
-    base = 'Ma↑' as IndianNote
-  }
-
-  if (octave !== undefined && baseOctave !== undefined && octave > baseOctave) {
-    return `${base}↑`
-  }
-  return base
+  return formatNotationNote({
+    note,
+    variant: variant ?? 'shuddha',
+    octaveOffset:
+      octave !== undefined && baseOctave !== undefined ? octave - baseOctave : 0,
+  })
 }
 
 /**
@@ -406,10 +399,21 @@ function groupAccuracy(
   return avg
 }
 
+/** Parse a notation label back into sort keys (swar index, octave, variant). */
+function sortKeyFor(label: string): { idx: number; oct: number; variantRank: number } {
+  const oct = label.includes('̇') ? 1 : label.includes('̣') ? -1 : 0
+  const variantRank = label.includes('(t)') ? 2 : label.includes('(k)') ? 1 : 0
+  const base = label
+    .replace(/\([^)]*\)/g, '')
+    .normalize('NFD')
+    .replace(/[̣̇]/g, '')
+    .toUpperCase()
+  return { idx: NOTE_SEQUENCE.indexOf(base as IndianNote), oct, variantRank }
+}
+
 /**
  * Return entries sorted either by sargam sequence order or by accuracy (descending).
- * Sequence order: SA RE GA MA PA DHA NI SA↑ re ga dha ni SA↑ RE↑ …
- * Komal notes (lowercase) appear after their shuddha counterparts.
+ * Order: lower octave first within each swar, shuddha → komal → teevra.
  */
 function sortNoteEntries(
   entries: [string, number][],
@@ -419,25 +423,11 @@ function sortNoteEntries(
     return [...entries].sort(([, a], [, b]) => b - a)
   }
   return [...entries].sort(([a], [b]) => {
-    const aUpper = a.endsWith('↑')
-    const bUpper = b.endsWith('↑')
-    const aBase = aUpper ? a.slice(0, -1) : a
-    const bBase = bUpper ? b.slice(0, -1) : b
-
-    // Handle komal (lowercase) vs shuddha (uppercase)
-    const aIsKomal = aBase !== aBase.toUpperCase()
-    const bIsKomal = bBase !== bBase.toUpperCase()
-    const aNorm = aBase.toUpperCase() as IndianNote
-    const bNorm = bBase.toUpperCase() as IndianNote
-
-    const aIdx = NOTE_SEQUENCE.indexOf(aNorm)
-    const bIdx = NOTE_SEQUENCE.indexOf(bNorm)
-
-    if (aIdx !== bIdx) return aIdx - bIdx
-
-    // Same note name: shuddha before komal, then lower octave before upper
-    if (aIsKomal !== bIsKomal) return aIsKomal ? 1 : -1
-    return Number(aUpper) - Number(bUpper)
+    const ka = sortKeyFor(a)
+    const kb = sortKeyFor(b)
+    if (ka.idx !== kb.idx) return ka.idx - kb.idx
+    if (ka.oct !== kb.oct) return ka.oct - kb.oct
+    return ka.variantRank - kb.variantRank
   })
 }
 

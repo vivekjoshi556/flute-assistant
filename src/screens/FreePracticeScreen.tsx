@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useLocation } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
 import { usePitchDetection } from '../hooks/usePitchDetection'
 import { usePitchChart } from '../hooks/usePitchChart'
@@ -18,6 +18,10 @@ import type { NoteResult, PracticeSession } from '../types'
 export function FreePracticeScreen() {
   const { settings, setActiveSession } = useApp()
   const navigate = useNavigate()
+  const location = useLocation()
+  const [returnTo] = useState(() =>
+    typeof location.state?.from === 'string' ? location.state.from : '/practice/free',
+  )
   const [micOn, setMicOn] = useState(true)
   const startTimeRef = useRef(Date.now())
   const noteResultsRef = useRef<NoteResult[]>([])
@@ -78,6 +82,7 @@ export function FreePracticeScreen() {
           : 0,
       bestAccuracy: accuracies.length > 0 ? Math.max(...accuracies) : 0,
       noteResults: results,
+      returnTo,
     }
     setActiveSession(session)
     setMicOn(false)

@@ -6,6 +6,7 @@ import {
   getExercisesByLesson,
 } from '../music/lessonExercises'
 import { MODULES, getLessonById } from '../music/lessons'
+import { NotationLegend } from '../components/NotationLegend'
 
 export function LessonExercisesScreen() {
   const navigate = useNavigate()
@@ -27,6 +28,8 @@ export function LessonExercisesScreen() {
             meend patterns, and more. Listen first, then play along with mic feedback.
           </p>
         </div>
+
+        <NotationLegend />
 
         {grouped.map(({ lessonId, exercises }) => {
           const lesson = getLessonById(lessonId)

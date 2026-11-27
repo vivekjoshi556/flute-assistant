@@ -7,6 +7,7 @@ import { useTargetPractice } from '../hooks/useTargetPractice'
 import type { IndianNote, PracticeSession } from '../types'
 import type { NoteTarget } from '../music/register'
 import { useVoiceNavigation } from '../hooks/useVoiceNavigation'
+import { formatNotationNote } from '../music/notation'
 
 function getDifficultNotes(sessions: PracticeSession[]): { note: IndianNote; accuracy: number; isDefault: boolean; variant?: 'shuddha' | 'komal' | 'teevra' }[] {
   // Filter for sessions that have note results
@@ -158,6 +159,9 @@ export function DifficultNotesPracticeScreen() {
   const { settings, stats, setActiveSession } = useApp()
   const navigate = useNavigate()
   const location = useLocation()
+  const [returnTo] = useState(() =>
+    typeof location.state?.from === 'string' ? location.state.from : '/practice/difficult-notes',
+  )
 
   const [started, setStarted] = useState(false)
   const pendingStart = useRef(false)
@@ -193,6 +197,7 @@ export function DifficultNotesPracticeScreen() {
     fluteKey: settings.fluteKey,
     targets,
     enabled: started && targets.length > 0,
+    baseOctave: settings.baseOctave,
   })
 
   // 4. Auto-start and Start effects
@@ -228,6 +233,7 @@ export function DifficultNotesPracticeScreen() {
     practice.finishEarly()
     const session = practice.buildSession('difficult-notes', {
       baseOctave: settings.baseOctave,
+      returnTo,
     })
     setActiveSession(session)
     navigate('/session-summary')
@@ -266,11 +272,11 @@ export function DifficultNotesPracticeScreen() {
             </h2>
             <div className="grid grid-cols-3 gap-4">
               {difficultList.map(({ note, accuracy, isDefault, variant }) => {
-                const displayNote = variant === 'komal'
-                  ? note.charAt(0) + note.slice(1).toLowerCase()
-                  : variant === 'teevra'
-                  ? 'Ma↑'
-                  : note
+                const displayNote = formatNotationNote({
+                  note,
+                  variant: variant ?? 'shuddha',
+                  octaveOffset: 0,
+                })
                 return (
                   <div
                     key={`${note}-${variant}`}

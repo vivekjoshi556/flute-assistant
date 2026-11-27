@@ -1,11 +1,17 @@
-import type { FluteKey, IndianNote } from '../types'
+import type { FluteKey } from '../types'
 import { getNoteFrequency } from './notes'
+import {
+  formatNotationNote,
+  parseNotationNote,
+  type NotationNote,
+  type OrnamentMark,
+  type SwarVariant,
+} from './notation'
 
-export type SwarVariant = 'shuddha' | 'komal' | 'teevra'
+export type { SwarVariant, OrnamentMark }
+export { formatNotationNote, parseNotationNote }
 
-export interface ParsedNote {
-  note: IndianNote
-  variant: SwarVariant
+export interface ParsedNote extends NotationNote {
   octaveOffset: number
   label: string
   /** Whether this is a rest (silence) */
@@ -14,54 +20,18 @@ export interface ParsedNote {
   isGrace: boolean
 }
 
-const INDIAN_SET = new Set<string>(['SA', 'RE', 'GA', 'MA', 'PA', 'DHA', 'NI'])
-const KOMAL_NOTES = new Set<string>(['RE', 'GA', 'DHA', 'NI'])
-
-/** Parse exercise notation: SA, re (komal), Ma↑ (teevra), MA↑ (upper octave), - (rest), (SA) (grace). */
+/** Parse exercise notation into a playable note (see notation.ts for the grammar). */
 export function parseExerciseNote(raw: string): ParsedNote {
-  const trimmed = raw.trim()
-
-  // Rest (silence)
-  if (trimmed === '-' || trimmed === '_' || trimmed === '—') {
-    return { note: 'SA', variant: 'shuddha', octaveOffset: 0, label: '-', isRest: true, isGrace: false }
+  const parsed = parseNotationNote(raw)
+  return {
+    note: parsed.note,
+    variant: parsed.variant ?? 'shuddha',
+    octaveOffset: parsed.octaveOffset ?? 0,
+    ornaments: parsed.ornaments ?? [],
+    isGrace: parsed.isGrace ?? false,
+    label: parsed.label,
+    isRest: parsed.isRest,
   }
-
-  // Grace note (parenthesized)
-  const isGrace = trimmed.startsWith('(') && trimmed.endsWith(')')
-  let body = isGrace ? trimmed.slice(1, -1) : trimmed
-
-  // Teevra Ma — mixed-case Ma with ↑
-  if (/^Ma↑$/.test(body)) {
-    return { note: 'MA', variant: 'teevra', octaveOffset: 0, label: isGrace ? '(Ma↑)' : 'Ma↑', isRest: false, isGrace }
-  }
-
-  let octaveOffset = 0
-  if (body.endsWith('↑')) {
-    octaveOffset += 1
-    body = body.slice(0, -1)
-  }
-  if (body.endsWith('↓')) {
-    octaveOffset -= 1
-    body = body.slice(0, -1)
-  }
-
-  const upper = body.toUpperCase()
-  const note = upper as IndianNote
-  if (!INDIAN_SET.has(note)) {
-    throw new Error(`Unknown note: ${raw}`)
-  }
-
-  const isKomal = body !== upper && KOMAL_NOTES.has(note)
-  const variant: SwarVariant = isKomal ? 'komal' : 'shuddha'
-
-  const display =
-    variant === 'komal'
-      ? note.charAt(0) + note.slice(1).toLowerCase()
-      : `${note}${octaveOffset > 0 ? '↑' : octaveOffset < 0 ? '↓' : ''}`
-
-  const label = isGrace ? `(${display})` : display
-
-  return { note, variant, octaveOffset, label, isRest: false, isGrace }
 }
 
 export function getVariantFrequency(
@@ -109,6 +79,8 @@ export function exerciseNotesToTargets(
       note: parsed.note,
       octave: baseOctave + parsed.octaveOffset,
       variant: parsed.variant,
+      ornaments: parsed.ornaments,
+      isGrace: parsed.isGrace || undefined,
     })
   }
   return result

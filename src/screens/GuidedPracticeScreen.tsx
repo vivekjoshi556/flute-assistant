@@ -9,29 +9,20 @@ import {
   randomNoteTargets,
 } from '../music/scales'
 import type { GuidedExerciseType, IndianNote } from '../types'
-import type { Register, NoteTarget } from '../music/register'
+import type { NoteTarget } from '../music/register'
 import { useVoiceNavigation } from '../hooks/useVoiceNavigation'
 
 const EXERCISE_OPTIONS: { type: GuidedExerciseType; label: string; desc: string }[] = [
-  { type: 'single', label: 'Single Notes', desc: 'Sa Re Ga Ma Pa Dha Ni Sa — one at a time' },
-  { type: 'ascending', label: 'Ascending Scale', desc: 'Sa Re Ga Ma Pa Dha Ni Sa' },
-  { type: 'descending', label: 'Descending Scale', desc: 'Sa Ni Dha Pa Ma Ga Re Sa' },
+  { type: 'single', label: 'Single Notes', desc: 'Lower Pa to higher Pa, one at a time' },
+  { type: 'ascending', label: 'Ascending Scale', desc: 'Full playable range, low to high' },
+  { type: 'descending', label: 'Descending Scale', desc: 'Full playable range, high to low' },
   { type: 'random', label: 'Random Notes', desc: 'Random sequence — builds recall' },
 ]
-
-function getRegisterOptions(baseOctave: number): { value: Register; label: string; octave: number }[] {
-  return [
-    { value: 'lower', label: 'Lower', octave: baseOctave - 1 },
-    { value: 'middle', label: 'Middle', octave: baseOctave },
-    { value: 'higher', label: 'Higher', octave: baseOctave + 1 },
-  ]
-}
 
 export function GuidedPracticeScreen() {
   const { settings, setActiveSession } = useApp()
   const navigate = useNavigate()
-  const registerOptions = getRegisterOptions(settings.baseOctave)
-  const [baseOctave, setBaseOctave] = useState(settings.baseOctave)
+  const baseOctave = settings.baseOctave
   const [targets, setTargets] = useState<NoteTarget[]>([])
   const [started, setStarted] = useState(false)
   const pendingStart = useRef(false)
@@ -41,6 +32,7 @@ export function GuidedPracticeScreen() {
     fluteKey: settings.fluteKey,
     targets,
     enabled: started && targets.length > 0,
+    baseOctave,
   })
 
   // Voice navigation mappings
@@ -86,13 +78,15 @@ export function GuidedPracticeScreen() {
   }
 
   const location = useLocation()
+  const [returnTo] = useState(() =>
+    typeof location.state?.from === 'string' ? location.state.from : '/practice/guided',
+  )
 
   useEffect(() => {
     if (location.state?.autoStart && location.state?.guidedType) {
       const type = location.state.guidedType
       const oct = location.state.baseOctave ?? settings.baseOctave
-      setBaseOctave(oct)
-      
+
       // start exercise
       let list = getScaleTargets(type === 'random' ? 'single' : type, oct)
       if (type === 'random') list = randomNoteTargets(8, oct)
@@ -116,6 +110,7 @@ export function GuidedPracticeScreen() {
     const session = practice.buildSession('guided', {
       guidedType: selectedType || undefined,
       baseOctave,
+      returnTo,
     })
     setActiveSession(session)
     navigate('/session-summary')
@@ -132,7 +127,8 @@ export function GuidedPracticeScreen() {
     return (
       <Layout title="Guided Practice" backTo="/">
         <p className="text-text-muted text-center mb-6">
-          Choose an exercise. Hints appear on the side when you struggle with a note.
+          Choose an exercise — every sequence spans your full playable range,
+          lower Pa to higher Pa. Hints appear on the side when you struggle.
         </p>
 
         {voiceNav.error && settings.voiceNavigationEnabled && (
@@ -140,23 +136,6 @@ export function GuidedPracticeScreen() {
             🎙️ Navigation mic error: {voiceNav.error}
           </p>
         )}
-
-        <div className="flex justify-center gap-2 mb-6">
-          {registerOptions.map((opt) => (
-            <button
-              key={opt.value}
-              type="button"
-              onClick={() => setBaseOctave(opt.octave)}
-              className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${
-                baseOctave === opt.octave
-                  ? 'bg-accent/20 text-accent border border-accent/40'
-                  : 'bg-surface-raised border border-border text-text-muted hover:text-text'
-              }`}
-            >
-              {opt.label}
-            </button>
-          ))}
-        </div>
 
         <div className="grid gap-3 max-w-sm mx-auto pb-16">
           {EXERCISE_OPTIONS.map((opt, idx) => {

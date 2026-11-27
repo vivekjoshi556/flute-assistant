@@ -1,6 +1,7 @@
 import type { FluteKey, IndianNote } from '../types'
 import { getNoteFrequency } from './notes'
-import type { SwarVariant } from './noteVariants'
+import type { OrnamentMark, SwarVariant } from './noteVariants'
+import { formatNotationNote } from './notation'
 
 export type Register = 'lower' | 'middle' | 'higher'
 
@@ -85,6 +86,10 @@ export interface NoteTarget {
   note: IndianNote
   octave: number
   variant?: SwarVariant
+  /** Ornament marks to display with the note (meend ~, khatka -, etc.). */
+  ornaments?: OrnamentMark[]
+  /** Grace / kan swar note — displayed in parentheses. */
+  isGrace?: boolean
 }
 
 export function getTargetFrequency(target: NoteTarget, fluteKey: FluteKey): number {
@@ -94,14 +99,15 @@ export function getTargetFrequency(target: NoteTarget, fluteKey: FluteKey): numb
   return base
 }
 
+/** Display a target in canonical sargam notation (dots, (k)/(t), ornament marks). */
 export function noteTargetLabel(target: NoteTarget, baseOctave = 5): string {
-  if (target.variant === 'komal') {
-    return target.note.charAt(0) + target.note.slice(1).toLowerCase()
-  }
-  if (target.variant === 'teevra') return 'Ma↑'
-  if (target.octave > baseOctave && target.note === 'SA') return 'SA↑'
-  if (target.octave < baseOctave && target.note === 'SA') return 'SA↓'
-  return target.note
+  return formatNotationNote({
+    note: target.note,
+    variant: target.variant,
+    octaveOffset: target.octave - baseOctave,
+    ornaments: target.ornaments,
+    isGrace: target.isGrace,
+  })
 }
 
 /** How closely a played frequency matches a target note, octave, and variant. */

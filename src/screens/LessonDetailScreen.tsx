@@ -148,6 +148,7 @@ export function LessonDetailScreen() {
                 <Link
                   key={ex.id}
                   to={`/learn/exercises/${ex.id}`}
+                  state={{ from: `/learn/${lesson.id}` }}
                   className="flex items-center justify-between rounded-lg border border-border bg-surface-raised px-4 py-3 transition-all hover:border-accent/40 hover:bg-surface-overlay group"
                 >
                   <div>
@@ -270,6 +271,7 @@ export function LessonDetailScreen() {
                 {exercises.length > 0 && (
                   <Link
                     to={`/learn/exercises/${exercises[0].id}`}
+                    state={{ from: `/learn/${lesson.id}` }}
                     className="inline-block rounded-full bg-accent px-6 py-3 font-bold text-surface-raised transition-all hover:brightness-110"
                   >
                     Start Practice Exercise

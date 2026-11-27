@@ -351,7 +351,7 @@ export const LESSONS: Lesson[] = [
         type: 'text',
         title: 'Notation Convention',
         content:
-          'In traditional notation, komal swaras are indicated with an **underline** beneath the note letter: r̲e, g̲a, d̲ha, n̲i. In some systems, a small horizontal line below the letter is used. In modern digital notation, you may see lowercase letters (re vs. RE) or a "k" prefix (kRe, kGa). In this app, we use the shuddha forms for standard practice and will note komal variants explicitly when relevant.',
+          'In traditional notation, komal swaras are indicated with an **underline** beneath the note letter: r̲e, g̲a, d̲ha, n̲i. In some systems, a small horizontal line below the letter is used. In modern digital notation, you may see lowercase letters (re vs. RE) or a "k" prefix (kRe, kGa). In this app, komal swaras are written with a (k) suffix — Re(k), Ga(k), Dha(k), Ni(k) — and teevra Ma as Ma(t). Higher octave notes carry a dot above (Ṡa) and lower octave a dot below (Ṣa).',
       },
     ],
     keyTerms: [
@@ -487,15 +487,15 @@ export const LESSONS: Lesson[] = [
           'Each thaat specifies exactly which form of each swar to use. Here they are with their signature alterations and mood:',
         items: [
           { label: 'Bilawal', description: 'All shuddha swaras (Sa Re Ga Ma Pa Dha Ni). Bright, happy — the default bansuri scale. Example: Raag Alhaiya Bilawal.' },
-          { label: 'Kalyan', description: 'Teevra Ma, rest shuddha (Sa Re Ga Ma↑ Pa Dha Ni). Romantic, luminous evening mood. Example: Raag Yaman.' },
-          { label: 'Khamaj', description: 'Komal Ni, rest shuddha (Sa Re Ga Ma Pa Dha ni). Light, romantic, playful. Example: Raag Khamaj, Raag Des.' },
-          { label: 'Bhairav', description: 'Komal Re, Komal Dha, rest shuddha (Sa re Ga Ma Pa dha Ni). Solemn, majestic morning raag. Example: Raag Bhairav.' },
-          { label: 'Poorvi', description: 'Komal Re, Teevra Ma, Komal Dha (Sa re Ga Ma↑ Pa dha Ni). Serious, introspective, evening. Example: Raag Poorvi.' },
-          { label: 'Marwa', description: 'Komal Re, Teevra Ma (Sa re Ga Ma↑ Pa Dha Ni). Intense, restless, sunset. Example: Raag Marwa.' },
-          { label: 'Kafi', description: 'Komal Ga, Komal Ni (Sa Re ga Ma Pa Dha ni). Romantic, devotional. Example: Raag Kafi, Raag Pilu.' },
-          { label: 'Asavari', description: 'Komal Ga, Komal Dha, Komal Ni (Sa Re ga Ma Pa dha ni). Pathos, serious, contemplative. Example: Raag Asavari, Raag Darbari.' },
-          { label: 'Bhairavi', description: 'All four komal swaras (Sa re ga Ma Pa dha ni). Deep devotion, morning closure. Example: Raag Bhairavi.' },
-          { label: 'Todi', description: 'Komal Re, Komal Ga, Teevra Ma, Komal Dha (Sa re ga Ma↑ Pa dha Ni). Complex, intense longing. Example: Raag Todi.' },
+          { label: 'Kalyan', description: 'Teevra Ma, rest shuddha (Sa Re Ga Ma(t) Pa Dha Ni). Romantic, luminous evening mood. Example: Raag Yaman.' },
+          { label: 'Khamaj', description: 'Komal Ni, rest shuddha (Sa Re Ga Ma Pa Dha Ni(k)). Light, romantic, playful. Example: Raag Khamaj, Raag Des.' },
+          { label: 'Bhairav', description: 'Komal Re, Komal Dha, rest shuddha (Sa Re(k) Ga Ma Pa Dha(k) Ni). Solemn, majestic morning raag. Example: Raag Bhairav.' },
+          { label: 'Poorvi', description: 'Komal Re, Teevra Ma, Komal Dha (Sa Re(k) Ga Ma(t) Pa Dha(k) Ni). Serious, introspective, evening. Example: Raag Poorvi.' },
+          { label: 'Marwa', description: 'Komal Re, Teevra Ma (Sa Re(k) Ga Ma(t) Pa Dha Ni). Intense, restless, sunset. Example: Raag Marwa.' },
+          { label: 'Kafi', description: 'Komal Ga, Komal Ni (Sa Re Ga(k) Ma Pa Dha Ni(k)). Romantic, devotional. Example: Raag Kafi, Raag Pilu.' },
+          { label: 'Asavari', description: 'Komal Ga, Komal Dha, Komal Ni (Sa Re Ga(k) Ma Pa Dha(k) Ni(k)). Pathos, serious, contemplative. Example: Raag Asavari, Raag Darbari.' },
+          { label: 'Bhairavi', description: 'All four komal swaras (Sa Re(k) Ga(k) Ma Pa Dha(k) Ni(k)). Deep devotion, morning closure. Example: Raag Bhairavi.' },
+          { label: 'Todi', description: 'Komal Re, Komal Ga, Teevra Ma, Komal Dha (Sa Re(k) Ga(k) Ma(t) Pa Dha(k) Ni). Complex, intense longing. Example: Raag Todi.' },
         ],
       },
       {
@@ -546,7 +546,7 @@ export const LESSONS: Lesson[] = [
         type: 'text',
         title: 'Ascending and Descending Patterns',
         content:
-          'Every raag defines two essential movement patterns:\n\n• **Aaroh** (आरोह) — the ascending pattern, moving from lower Sa up to upper Sa\n• **Avaroh** (अवरोह) — the descending pattern, moving from upper Sa down to lower Sa\n\nUnlike a simple scale that uses all seven notes going up and down, raags frequently **skip notes** or **use zigzag movements** in their aaroh and avaroh. This selective use of notes is one of the key factors that gives each raag its unique personality.\n\nFor example, Raag Yaman\'s aaroh avoids Sa and starts from Ni of the lower octave: Ṇi Re Ga Ma↑ Pa Dha Ni Ṡa. This creates a distinctive upward trajectory that is immediately recognizable.',
+          'Every raag defines two essential movement patterns:\n\n• **Aaroh** (आरोह) — the ascending pattern, moving from lower Sa up to upper Sa\n• **Avaroh** (अवरोह) — the descending pattern, moving from upper Sa down to lower Sa\n\nUnlike a simple scale that uses all seven notes going up and down, raags frequently **skip notes** or **use zigzag movements** in their aaroh and avaroh. This selective use of notes is one of the key factors that gives each raag its unique personality.\n\nFor example, Raag Yaman\'s aaroh avoids Sa and starts from Ni of the lower octave: Ṇi Re Ga Ma(t) Pa Dha Ni Ṡa. This creates a distinctive upward trajectory that is immediately recognizable.',
       },
       {
         type: 'comparison',
@@ -570,7 +570,7 @@ export const LESSONS: Lesson[] = [
         type: 'tip',
         title: 'Practice Tip',
         content:
-          'Start by practicing simple sampurna (complete) aaroh-avaroh: Sa Re Ga Ma Pa Dha Ni Sa↑ (ascending) then Sa↑ Ni Dha Pa Ma Ga Re Sa (descending). Once comfortable, try Raag Bhupali\'s pentatonic aaroh-avaroh: Sa Re Ga Pa Dha Sa↑ / Sa↑ Dha Pa Ga Re Sa — notice how the missing notes change the feel.',
+          'Start by practicing simple sampurna (complete) aaroh-avaroh: Sa Re Ga Ma Pa Dha Ni Ṡa (ascending) then Ṡa Ni Dha Pa Ma Ga Re Sa (descending). Once comfortable, try Raag Bhupali\'s pentatonic aaroh-avaroh: Sa Re Ga Pa Dha Ṡa / Ṡa Dha Pa Ga Re Sa — notice how the missing notes change the feel.',
       },
     ],
     keyTerms: [
@@ -851,7 +851,7 @@ export const LESSONS: Lesson[] = [
         type: 'text',
         title: 'Traditional Practice Approach',
         content:
-          'The traditional guru-shishya (teacher-student) approach to alankars follows a progression:\n\n1. **Simple 3-note ascending**: Sa Re Ga → Re Ga Ma → Ga Ma Pa → Ma Pa Dha → Pa Dha Ni → Dha Ni Sa↑\n2. **Simple 3-note descending**: Sa↑ Ni Dha → Ni Dha Pa → Dha Pa Ma → Pa Ma Ga → Ma Ga Re → Ga Re Sa\n3. **4-note patterns**: Sa Re Ga Ma → Re Ga Ma Pa → ...\n4. **Mixed patterns**: Sa Re Ga Re → Re Ga Ma Ga → ...\n5. **Longer and more complex combinations**\n\nEach pattern is first practiced very slowly, then gradually sped up over days and weeks. The goal is not just to play the notes but to produce a clean, even, musical sound at any speed.',
+          'The traditional guru-shishya (teacher-student) approach to alankars follows a progression:\n\n1. **Simple 3-note ascending**: Sa Re Ga → Re Ga Ma → Ga Ma Pa → Ma Pa Dha → Pa Dha Ni → Dha Ni Ṡa\n2. **Simple 3-note descending**: Ṡa Ni Dha → Ni Dha Pa → Dha Pa Ma → Pa Ma Ga → Ma Ga Re → Ga Re Sa\n3. **4-note patterns**: Sa Re Ga Ma → Re Ga Ma Pa → ...\n4. **Mixed patterns**: Sa Re Ga Re → Re Ga Ma Ga → ...\n5. **Longer and more complex combinations**\n\nEach pattern is first practiced very slowly, then gradually sped up over days and weeks. The goal is not just to play the notes but to produce a clean, even, musical sound at any speed.',
       },
       {
         type: 'tip',
@@ -927,7 +927,7 @@ export const LESSONS: Lesson[] = [
         type: 'text',
         title: 'Beginner-Friendly Raags',
         content:
-          '**Raag Yaman** (Kalyan Thaat)\n• Notes: Sa Re Ga Ma↑ Pa Dha Ni (all shuddha except Teevra Ma)\n• Aaroh: Ni Re Ga Ma↑ Pa Dha Ni Ṡa\n• Avaroh: Ṡa Ni Dha Pa Ma↑ Ga Re Sa\n• Vadi: Ga, Samvadi: Ni\n• Time: Early evening (sunset to night)\n• Mood: Romantic, devotional, luminous\n\n**Raag Bhupali** (Kalyan Thaat)\n• Notes: Sa Re Ga Pa Dha (pentatonic — no Ma, no Ni)\n• Aaroh: Sa Re Ga Pa Dha Ṡa\n• Avaroh: Ṡa Dha Pa Ga Re Sa\n• Vadi: Ga, Samvadi: Dha\n• Time: First quarter of night\n• Mood: Serene, peaceful, devotional\n\nBoth are excellent starting points because they use mostly shuddha swaras and have straightforward aaroh-avaroh patterns.',
+          '**Raag Yaman** (Kalyan Thaat)\n• Notes: Sa Re Ga Ma(t) Pa Dha Ni (all shuddha except Teevra Ma)\n• Aaroh: Ni Re Ga Ma(t) Pa Dha Ni Ṡa\n• Avaroh: Ṡa Ni Dha Pa Ma(t) Ga Re Sa\n• Vadi: Ga, Samvadi: Ni\n• Time: Early evening (sunset to night)\n• Mood: Romantic, devotional, luminous\n\n**Raag Bhupali** (Kalyan Thaat)\n• Notes: Sa Re Ga Pa Dha (pentatonic — no Ma, no Ni)\n• Aaroh: Sa Re Ga Pa Dha Ṡa\n• Avaroh: Ṡa Dha Pa Ga Re Sa\n• Vadi: Ga, Samvadi: Dha\n• Time: First quarter of night\n• Mood: Serene, peaceful, devotional\n\nBoth are excellent starting points because they use mostly shuddha swaras and have straightforward aaroh-avaroh patterns.',
       },
       {
         type: 'tip',
@@ -1093,7 +1093,7 @@ export const LESSONS: Lesson[] = [
         type: 'tip',
         title: 'Long Tone Practice',
         content:
-          'The single most effective exercise for bansuri tone: play each note of the scale and **hold it for as long as possible** with a steady, even sound. Time yourself. Start with Sa and work up to Sa↑. Aim for 10 seconds per note initially, building to 20+ seconds. This builds both breath capacity and embouchure stability.',
+          'The single most effective exercise for bansuri tone: play each note of the scale and **hold it for as long as possible** with a steady, even sound. Time yourself. Start with Sa and work up to Ṡa. Aim for 10 seconds per note initially, building to 20+ seconds. This builds both breath capacity and embouchure stability.',
       },
     ],
     keyTerms: [

@@ -5,7 +5,7 @@ import { formatDuration } from '../hooks/useLocalStorage'
 import { BANSURI_TYPES } from '../types'
 import { useVoiceNavigation } from '../hooks/useVoiceNavigation'
 import { LESSON_EXERCISES } from '../music/lessonExercises'
-import { targetNavState, targetPath } from '../music/course'
+import { COURSE_STEPS, targetNavState, targetPath } from '../music/course'
 
 interface NavItem {
   to: string
@@ -98,75 +98,91 @@ export function HomeScreen() {
           <p className="mb-4 text-xs text-danger">🎙️ {voiceNav.error}</p>
         )}
 
-        {/* Main Content */}
-        <div className="flex-1 space-y-8">
+        {/* Main Content — practice sections left, today's plan on the side */}
+        <div className="flex-1">
+          <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
 
-          {/* Today's guided practice */}
-          <TodayCard />
+            <div className="order-2 lg:order-1 space-y-8">
 
-          {/* Learn — full width, two cards side by side */}
-          <section>
-            <SectionLabel>Learn</SectionLabel>
-            <div className="grid sm:grid-cols-2 gap-3">
-              <HubCard
-                to="/learn"
-                title="Theory Lessons"
-                subtitle="Swar, thaats, raag & more"
-                icon="📚"
-              />
-              <HubCard
-                to="/learn/exercises"
-                title="Lesson Exercises"
-                subtitle={`${LESSON_EXERCISES.length} playable exercises`}
-                icon="🪈"
-                highlight
-              />
+              {/* Learn — full width, two cards side by side */}
+              <section>
+                <SectionLabel>Learn</SectionLabel>
+                <div className="grid sm:grid-cols-2 gap-3">
+                  <HubCard
+                    to="/learn"
+                    title="Theory Lessons"
+                    subtitle="Swar, thaats, raag & more"
+                    icon="📚"
+                  />
+                  <HubCard
+                    to="/learn/exercises"
+                    title="Lesson Exercises"
+                    subtitle={`${LESSON_EXERCISES.length} playable exercises`}
+                    icon="🪈"
+                    highlight
+                  />
+                </div>
+              </section>
+
+              {/* Practice */}
+              <section>
+                <SectionLabel>Practice</SectionLabel>
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                  {PRACTICE_ITEMS.map((item) => (
+                    <PracticeCard
+                      key={item.to}
+                      item={item}
+                      isActive={!!isActive(item.noteHint)}
+                      progress={voiceNav.holdProgress}
+                    />
+                  ))}
+                </div>
+              </section>
+
+              {/* Tools + Voice Nav hint */}
+              <section>
+                <SectionLabel>Tools</SectionLabel>
+                <div className="grid grid-cols-2 gap-3 mb-4">
+                  {TOOL_ITEMS.map((item) => (
+                    <PracticeCard
+                      key={item.to}
+                      item={item}
+                      isActive={!!isActive(item.noteHint)}
+                      progress={voiceNav.holdProgress}
+                    />
+                  ))}
+                </div>
+                <p className="text-xs leading-relaxed text-text-muted">
+                  🎙️ Enable Bansuri Navigation (top-right mic button) to jump to any section hands-free while playing.
+                </p>
+              </section>
             </div>
-          </section>
 
-          {/* Practice */}
-          <section>
-            <SectionLabel>Practice</SectionLabel>
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-              {PRACTICE_ITEMS.map((item) => (
-                <PracticeCard
-                  key={item.to}
-                  item={item}
-                  isActive={!!isActive(item.noteHint)}
-                  progress={voiceNav.holdProgress}
-                />
-              ))}
-            </div>
-          </section>
-
-          {/* Tools + Voice Nav hint */}
-          <section>
-            <SectionLabel>Tools</SectionLabel>
-            <div className="grid grid-cols-2 gap-3 mb-4">
-              {TOOL_ITEMS.map((item) => (
-                <PracticeCard
-                  key={item.to}
-                  item={item}
-                  isActive={!!isActive(item.noteHint)}
-                  progress={voiceNav.holdProgress}
-                />
-              ))}
-            </div>
-            <p className="text-xs leading-relaxed text-text-muted">
-              🎙️ Enable Bansuri Navigation (top-right mic button) to jump to any section hands-free while playing.
-            </p>
-          </section>
+            {/* Today's plan — sidebar on desktop, on top on mobile */}
+            <aside className="order-1 lg:order-2">
+              <div className="lg:sticky lg:top-6 space-y-4">
+                <TodayCard />
+              </div>
+            </aside>
+          </div>
         </div>
       </div>
     </div>
   )
 }
 
+const DAILY_STEPS = COURSE_STEPS.filter((s) => s.stage === 'daily')
+
 function TodayCard() {
   const { course } = useApp()
   const navigate = useNavigate()
-  const today = course.todayStep
   const warmup = course.warmupAlankar
+
+  const goToStep = (step: (typeof DAILY_STEPS)[number]) => {
+    navigate(targetPath(step.target), {
+      state: { ...targetNavState(step.target), from: '/' },
+    })
+  }
 
   return (
     <section className="rounded-2xl border border-accent/25 bg-accent/5 p-5">
@@ -175,41 +191,55 @@ function TodayCard() {
           Today's Practice
         </h2>
         <Link to="/course" className="text-xs text-accent hover:underline">
-          Full path →
+          Course →
         </Link>
       </div>
-      <div className="space-y-2">
-        <div className="flex items-center gap-3">
-          <span className="text-lg">🔥</span>
-          <p className="flex-1 text-sm text-text">
-            <span className="text-text-muted">Warm-up:</span> {warmup.label}
-            {course.warmupStreak > 0 && (
-              <span className="text-text-muted"> · {course.warmupStreak}d streak</span>
-            )}
-          </p>
-          <button
-            onClick={() => navigate(`/practice/alankar/${warmup.id}`)}
-            className="shrink-0 rounded-lg border border-accent/30 bg-accent/10 px-3 py-1.5 text-xs font-medium text-accent hover:bg-accent/20 transition-colors"
-          >
-            Alankar
-          </button>
-        </div>
-        {today && (
-          <div className="flex items-center gap-3">
-            <span className="text-lg">{today.icon}</span>
-            <p className="flex-1 min-w-0 text-sm text-text truncate">
-              <span className="text-text-muted">Next step:</span> {today.title}
-            </p>
-            <button
-              onClick={() =>
-                navigate(targetPath(today.target), { state: targetNavState(today.target) })
-              }
-              className="shrink-0 rounded-lg bg-accent px-3 py-1.5 text-xs font-semibold text-surface hover:bg-accent-soft transition-colors"
+
+      {/* Rotating warm-up alankar */}
+      <div className="flex items-center gap-3 pb-3 mb-3 border-b border-accent/15">
+        <span className="text-lg">🔥</span>
+        <p className="flex-1 min-w-0 text-sm text-text truncate">
+          <span className="text-text-muted">Warm-up:</span> {warmup.label}
+          {course.warmupStreak > 0 && (
+            <span className="text-text-muted"> · {course.warmupStreak}d streak</span>
+          )}
+        </p>
+        <button
+          onClick={() => navigate(`/practice/alankar/${warmup.id}`, { state: { from: '/' } })}
+          className="shrink-0 rounded-lg border border-accent/30 bg-accent/10 px-3 py-1.5 text-xs font-medium text-accent hover:bg-accent/20 transition-colors"
+        >
+          Alankar
+        </button>
+      </div>
+
+      {/* Daily warm-up exercises */}
+      <p className="text-[10px] font-semibold uppercase tracking-widest text-text-muted mb-2">
+        Daily warm-ups
+      </p>
+      <div className="space-y-1.5">
+        {DAILY_STEPS.map((step) => {
+          const status = course.statusFor(step)
+          return (
+            <div
+              key={step.id}
+              className="flex items-center gap-2.5 rounded-lg px-2 py-1.5 hover:bg-accent/5 transition-colors"
             >
-              Practice
-            </button>
-          </div>
-        )}
+              <span className="text-base shrink-0">{step.icon}</span>
+              <div className="flex-1 min-w-0">
+                <p className="text-sm text-text truncate leading-tight">{step.title}</p>
+                {status.streak > 0 && (
+                  <p className="text-[10px] text-text-muted">{status.streak}d streak</p>
+                )}
+              </div>
+              <button
+                onClick={() => goToStep(step)}
+                className="shrink-0 rounded-md bg-accent/15 border border-accent/30 px-2.5 py-1 text-[11px] font-semibold text-accent hover:bg-accent/25 transition-colors"
+              >
+                Play
+              </button>
+            </div>
+          )
+        })}
       </div>
     </section>
   )

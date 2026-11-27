@@ -10,25 +10,15 @@ import { matchToTarget, getTargetFrequency, noteTargetLabel } from '../music/reg
 import { noteDistance } from '../music/notes'
 import type { NoteResult, PracticeSession } from '../types'
 import type { NoteTarget } from '../music/register'
-import type { Register } from '../music/register'
 import { useVoiceNavigation } from '../hooks/useVoiceNavigation'
 
 type ScaleDirection = 'ascending' | 'descending'
 
-function getRegisterOptions(baseOctave: number): { value: Register; label: string; octave: number }[] {
-  return [
-    { value: 'lower', label: 'Lower', octave: baseOctave - 1 },
-    { value: 'middle', label: 'Middle', octave: baseOctave },
-    { value: 'higher', label: 'Higher', octave: baseOctave + 1 },
-  ]
-}
-
 export function ScaleTrainerScreen() {
   const { settings, setActiveSession } = useApp()
   const navigate = useNavigate()
-  const registerOptions = getRegisterOptions(settings.baseOctave)
+  const baseOctave = settings.baseOctave
   const [direction, setDirection] = useState<ScaleDirection | null>(null)
-  const [baseOctave, setBaseOctave] = useState(settings.baseOctave)
   const [currentIndex, setCurrentIndex] = useState(0)
   const [micOn, setMicOn] = useState(false)
   const [targets, setTargets] = useState<NoteTarget[]>([])
@@ -69,7 +59,7 @@ export function ScaleTrainerScreen() {
     micOn && currentIndex < targets.length,
     reading.note,
     target
-      ? `${target.note}${target.octave > baseOctave && target.note === 'SA' ? '↑' : ''}`
+      ? noteTargetLabel(target, baseOctave)
       : null,
   )
 
@@ -117,13 +107,15 @@ export function ScaleTrainerScreen() {
   }
 
   const location = useLocation()
+  const [returnTo] = useState(() =>
+    typeof location.state?.from === 'string' ? location.state.from : '/scale-trainer',
+  )
 
   useEffect(() => {
     if (location.state?.autoStart && location.state?.direction) {
       const dir = location.state.direction
       const oct = location.state.baseOctave ?? settings.baseOctave
-      setBaseOctave(oct)
-      
+
       const list = getScaleTargets(dir, oct)
       setTargets(list)
       setDirection(dir)
@@ -235,6 +227,7 @@ export function ScaleTrainerScreen() {
       noteResults: results,
       scaleDirection: direction || undefined,
       baseOctave,
+      returnTo,
     }
     setActiveSession(session)
     navigate('/session-summary')
@@ -254,9 +247,9 @@ export function ScaleTrainerScreen() {
     return (
       <Layout title="Scale Trainer" backTo="/">
         <div className="text-center mb-8">
-          <h2 className="text-xl font-medium">Major Scale Equivalent</h2>
+          <h2 className="text-xl font-medium">Playable Range</h2>
           <p className="text-text-muted text-sm mt-2">
-            Sa Re Ga Ma Pa Dha Ni Sa — the shuddha scale for beginners.
+            Lower Pa to higher Pa — the full range your bansuri covers.
           </p>
         </div>
 
@@ -265,23 +258,6 @@ export function ScaleTrainerScreen() {
             🎙️ Navigation mic error: {voiceNav.error}
           </p>
         )}
-
-        <div className="flex justify-center gap-2 mb-6">
-          {registerOptions.map((opt) => (
-            <button
-              key={opt.value}
-              type="button"
-              onClick={() => setBaseOctave(opt.octave)}
-              className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${
-                baseOctave === opt.octave
-                  ? 'bg-accent/20 text-accent border border-accent/40'
-                  : 'bg-surface-raised border border-border text-text-muted hover:text-text'
-              }`}
-            >
-              {opt.label}
-            </button>
-          ))}
-        </div>
 
         <div className="grid gap-3 max-w-sm mx-auto pb-16">
           <button
@@ -301,7 +277,7 @@ export function ScaleTrainerScreen() {
               SA
             </span>
             <span className="font-medium">Ascending</span>
-            <p className="text-sm text-text-muted">Sa Re Ga Ma Pa Dha Ni Sa</p>
+            <p className="text-sm text-text-muted">Lower Pa → higher Pa</p>
             {isSaActive && voiceNav.holdProgress > 0 && (
               <div
                 className="absolute bottom-0 left-0 h-1 bg-accent transition-all duration-75 ease-out shadow-[0_0_8px_var(--color-accent)]"
@@ -326,7 +302,7 @@ export function ScaleTrainerScreen() {
               RE
             </span>
             <span className="font-medium">Descending</span>
-            <p className="text-sm text-text-muted">Sa Ni Dha Pa Ma Ga Re Sa</p>
+            <p className="text-sm text-text-muted">Higher Pa → lower Pa</p>
             {isReActive && voiceNav.holdProgress > 0 && (
               <div
                 className="absolute bottom-0 left-0 h-1 bg-accent transition-all duration-75 ease-out shadow-[0_0_8px_var(--color-accent)]"

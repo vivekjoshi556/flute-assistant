@@ -11,6 +11,7 @@ import { NoteHintsPanel } from './NoteHintsPanel'
 import { MetronomeControls } from './MetronomeControls'
 import { SequenceContext } from './SequenceContext'
 import type { ChartPoint } from '../hooks/usePitchChart'
+import { ORNAMENT_INFO } from '../music/notation'
 
 export type FeedbackState =
   | { type: 'idle' }
@@ -128,6 +129,11 @@ export function PracticeLayout({
         )}
         {target?.variant === 'teevra' && (
           <p className="mt-1 text-xs text-text-muted">Teevra Ma</p>
+        )}
+        {target?.ornaments && target.ornaments.length > 0 && (
+          <p className="mt-1 text-xs text-accent/80">
+            {target.ornaments.map((o) => ORNAMENT_INFO[o].name).join(' + ')}
+          </p>
         )}
         {/* Compact tuning meter — no box, no label noise */}
         <div className="mt-4 flex flex-col items-center gap-1.5">

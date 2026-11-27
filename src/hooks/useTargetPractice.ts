@@ -37,6 +37,8 @@ interface UseTargetPracticeOptions {
   targetBpm?: number
   /** Maximum duration in seconds for each note (for ornaments that require rapid execution) */
   maxHoldDuration?: number
+  /** Middle (madhya) octave used as the reference for dot notation labels. */
+  baseOctave?: number
 }
 
 export function useTargetPractice({
@@ -53,6 +55,7 @@ export function useTargetPractice({
   evaluationMode = 'standard',
   stabilityThreshold,
   targetBpm,
+  baseOctave = 5,
 }: UseTargetPracticeOptions) {
   const [phase, setPhase] = useState<PracticePhase>('play')
   const [currentIndex, setCurrentIndex] = useState(0)
@@ -88,7 +91,7 @@ export function useTargetPractice({
     ? getTargetFrequency(target, fluteKey)
     : null
 
-  const targetLabel = target ? noteTargetLabel(target, targets[0]?.octave ?? 5) : null
+  const targetLabel = target ? noteTargetLabel(target, baseOctave) : null
 
   const { points: chartPoints, clear: clearChart } = usePitchChart(
     reading.frequency,
@@ -149,7 +152,7 @@ export function useTargetPractice({
       if (!isTargetMatch()) {
         return {
           type: 'wrong',
-          expectedLabel: noteTargetLabel(target, targets[0]?.octave ?? 5),
+          expectedLabel: noteTargetLabel(target, baseOctave),
           detectedLabel: reading.note,
           distance: noteDistance(target.note, reading.note),
         }

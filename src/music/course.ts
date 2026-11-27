@@ -74,7 +74,7 @@ export const COURSE_STEPS: CourseStep[] = [
     stage: 'daily',
     title: 'Long Tone Scale',
     guidance:
-      'The forever exercise: hold each swar 8+ seconds with perfectly even sound. Do a little every day for the rest of your playing life — tone is the bansuri player\'s first duty.',
+      'The forever exercise: hold each swar with perfectly even sound. The hold target starts at 8s and grows to 30s as you earn it — do a little every day for the rest of your playing life.',
     icon: '🫁',
     target: { kind: 'exercise', id: 'breath-long-tones' },
     requiredDays: 0,
@@ -98,7 +98,7 @@ export const COURSE_STEPS: CourseStep[] = [
     stage: 'daily',
     title: 'Daily Warm-Up Routine',
     guidance:
-      'Shuddha saptak ascending slowly, tone over speed — the traditional riyaz opener. Five minutes here makes everything after it easier.',
+      'Full playable range — lower Pa up to higher Pa and back — slowly, tone over speed. The traditional riyaz opener; five minutes here makes everything after it easier.',
     icon: '☀️',
     target: { kind: 'exercise', id: 'routine-warmup' },
     requiredDays: 0,
@@ -135,7 +135,7 @@ export const COURSE_STEPS: CourseStep[] = [
     stage: 'foundations',
     title: 'Scale Trainer — Ascending',
     guidance:
-      'The shuddha saptak going up. Watch the two narrow gaps: Ga→Ma and Ni→Sa↑. Slow is fine — clean is mandatory.',
+      'The shuddha saptak going up. Watch the two narrow gaps: Ga→Ma and Ni→Ṡa. Slow is fine — clean is mandatory.',
     icon: '⬆️',
     target: { kind: 'scale', id: 'ascending' },
     requiredDays: 3,
@@ -203,7 +203,7 @@ export const COURSE_STEPS: CourseStep[] = [
     stage: 'alankars',
     title: 'Sliding Triplets — Descending',
     guidance:
-      'Same groups, coming down: Sa↑ Ni Dha, Ni Dha Pa… Descending alankars teach breath control as much as fingers.',
+      'Same groups, coming down: Ṡa Ni Dha, Ni Dha Pa… Descending alankars teach breath control as much as fingers.',
     icon: '🔻',
     target: { kind: 'alankar', id: 's3-descending' },
     requiredDays: 4,
@@ -454,7 +454,7 @@ export const COURSE_STEPS: CourseStep[] = [
     stage: 'raags',
     title: 'Raag Yaman',
     guidance:
-      'The most famous raag in North India — teevra Ma is its soul. Start with the pakad Ni Re Ga Re Ga Ma↑ Pa until it feels inevitable.',
+      'The most famous raag in North India — teevra Ma is its soul. Start with the pakad Ni Re Ga Re Ga Ma(t) Pa until it feels inevitable.',
     icon: '🌅',
     target: { kind: 'exercise', id: 'raag-yaman-pakad' },
     requiredDays: 5,
@@ -520,7 +520,7 @@ export const COURSE_STEPS: CourseStep[] = [
     stage: 'raags',
     title: 'Raag Todi',
     guidance:
-      'The most altered scale in common practice — re ga Ma↑ dha all changed at once. Todi is earned slowly; every note deserves its full value.',
+      'The most altered scale in common practice — Re(k) Ga(k) Ma(t) Dha(k) all changed at once. Todi is earned slowly; every note deserves its full value.',
     icon: '🔥',
     target: { kind: 'exercise', id: 'raag-todi' },
     requiredDays: 5,
@@ -900,13 +900,19 @@ export function targetPath(target: CourseTarget): string {
 
 /** Extra navigate state needed for guided/scale/difficult targets. */
 export function targetNavState(target: CourseTarget): Record<string, unknown> | undefined {
+  const from = { from: '/course' }
   switch (target.kind) {
     case 'guided':
-      return { autoStart: true, guidedType: target.id }
+      return { ...from, autoStart: true, guidedType: target.id }
     case 'scale':
-      return { autoStart: true, direction: target.id }
+      return { ...from, autoStart: true, direction: target.id }
     case 'difficult-notes':
-      return { autoStart: true }
+      return { ...from, autoStart: true }
+    case 'sargam':
+    case 'alankar':
+    case 'exercise':
+    case 'free':
+      return from
     default:
       return undefined
   }

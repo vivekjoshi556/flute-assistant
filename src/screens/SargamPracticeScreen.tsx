@@ -14,24 +14,15 @@ import {
   type SargamDifficulty,
 } from '../music/sargams'
 import { useVoiceNavigation } from '../hooks/useVoiceNavigation'
-import type { Register } from '../music/register'
+import { noteTargetLabel } from '../music/register'
 
 const DIFFICULTY_ORDER: SargamDifficulty[] = ['beginner', 'intermediate', 'advanced']
-
-function getRegisterOptions(baseOctave: number): { value: Register; label: string; octave: number }[] {
-  return [
-    { value: 'lower', label: 'Lower', octave: baseOctave - 1 },
-    { value: 'middle', label: 'Middle', octave: baseOctave },
-    { value: 'higher', label: 'Higher', octave: baseOctave + 1 },
-  ]
-}
 
 export function SargamPracticeScreen() {
   const { settings, setActiveSession, stats } = useApp()
   const navigate = useNavigate()
   const { sargamId: urlSargamId } = useParams<{ sargamId?: string }>()
-  const registerOptions = getRegisterOptions(settings.baseOctave)
-  const [baseOctave, setBaseOctave] = useState(settings.baseOctave)
+  const baseOctave = settings.baseOctave
   const [selected, setSelected] = useState<Sargam | null>(null)
   const [started, setStarted] = useState(false)
   const pendingStart = useRef(false)
@@ -81,6 +72,7 @@ export function SargamPracticeScreen() {
     targets: selected?.notes ?? [],
     enabled: started && !!selected,
     loop: isInfinite,
+    baseOctave,
   })
 
   useEffect(() => {
@@ -136,6 +128,9 @@ export function SargamPracticeScreen() {
   }
 
   const location = useLocation()
+  const [returnTo] = useState(() =>
+    typeof location.state?.from === 'string' ? location.state.from : '/practice/sargam',
+  )
 
   // Auto-start from URL params (supports page refresh)
   useEffect(() => {
@@ -156,8 +151,7 @@ export function SargamPracticeScreen() {
   useEffect(() => {
     if (location.state?.autoStartId) {
       const id = location.state.autoStartId
-      const oct = location.state.baseOctave ?? settings.baseOctave
-      setBaseOctave(oct)
+      const oct = settings.baseOctave
       if (id.startsWith('infinite-')) {
         const type = id.replace('infinite-', '') as 'ascending' | 'descending' | 'alankar'
         startInfinite(type)
@@ -176,7 +170,7 @@ export function SargamPracticeScreen() {
     practice.finishEarly()
     setStarted(false)
     setSelected(null)
-    navigate('/practice/sargam', { replace: true })
+    navigate(returnTo, { replace: true })
   }
 
   const finishSession = () => {
@@ -190,6 +184,7 @@ export function SargamPracticeScreen() {
           practice.noteResults.length
         : 0,
       baseOctave,
+      returnTo,
     })
     setActiveSession(session)
     navigate('/session-summary')
@@ -211,6 +206,7 @@ export function SargamPracticeScreen() {
       <Layout title="Sargam Practice" backTo="/">
         <p className="text-text-muted text-center mb-6">
           Practice named note sequences — great for remembering notes in different orders.
+          Everything stays inside your playable range, lower Pa to higher Pa.
         </p>
 
         {voiceNav.error && settings.voiceNavigationEnabled && (
@@ -218,23 +214,6 @@ export function SargamPracticeScreen() {
             🎙️ Navigation mic error: {voiceNav.error}
           </p>
         )}
-
-        <div className="flex justify-center gap-2 mb-6">
-          {registerOptions.map((opt) => (
-            <button
-              key={opt.value}
-              type="button"
-              onClick={() => setBaseOctave(opt.octave)}
-              className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${
-                baseOctave === opt.octave
-                  ? 'bg-accent/20 text-accent border border-accent/40'
-                  : 'bg-surface-raised border border-border text-text-muted hover:text-text'
-              }`}
-            >
-              {opt.label}
-            </button>
-          ))}
-        </div>
 
         <div className="space-y-6 pb-16">
           {DIFFICULTY_ORDER.map((difficulty) => {
@@ -280,9 +259,7 @@ export function SargamPracticeScreen() {
                         </div>
                         <p className="text-sm text-text-muted mt-1">{sargam.description}</p>
                         <p className="text-xs text-accent/80 mt-2 tracking-wide">
-                          {sargam.notes.map((n) =>
-                            n.octave > baseOctave && n.note === 'SA' ? 'SA↑' : n.note,
-                          ).join(' ')}
+                          {sargam.notes.map((n) => noteTargetLabel(n, baseOctave)).join(' ')}
                         </p>
                         {isActive && voiceNav.holdProgress > 0 && (
                           <div

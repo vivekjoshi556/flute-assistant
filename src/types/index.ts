@@ -54,6 +54,8 @@ export interface PracticeSession {
   exerciseScore?: number
   /** Optional celebratory message shown on the session summary. */
   completionMessage?: string
+  /** Page to return to after the session summary (where practice started). */
+  returnTo?: string
   guidedType?: GuidedExerciseType
   scaleDirection?: 'ascending' | 'descending'
   baseOctave?: number

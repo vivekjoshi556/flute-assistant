@@ -1,10 +1,12 @@
 import { useState } from 'react'
 import { useApp } from '../context/AppContext'
 import { Layout } from '../components/Layout'
+import { NotationLegend } from '../components/NotationLegend'
 import { useTonePlayer } from '../hooks/useTonePlayer'
 import { getNoteFrequency, formatFrequency } from '../music/notes'
 import { INDIAN_NOTES, type IndianNote } from '../types'
 import type { Register } from '../music/register'
+import { formatNotationNote, swarName } from '../music/notation'
 
 function getRegisterOptions(baseOctave: number): { value: Register; label: string; octave: number }[] {
   return [
@@ -23,6 +25,10 @@ export function NoteReferenceScreen() {
   const { play } = useTonePlayer(settings.fluteKey)
 
   const frequency = getNoteFrequency(selected, settings.fluteKey, selectedOctave)
+  const displayLabel = formatNotationNote({
+    note: selected,
+    octaveOffset: selectedOctave - baseOctave,
+  })
 
   const selectRegister = (octave: number) => {
     setBaseOctave(octave)
@@ -67,7 +73,7 @@ export function NoteReferenceScreen() {
                 : 'bg-surface-raised border border-border text-text-muted hover:text-text'
             }`}
           >
-            {note}
+            {swarName(note)}
           </button>
         ))}
         <button
@@ -82,19 +88,16 @@ export function NoteReferenceScreen() {
               : 'bg-surface-raised border border-border text-text-muted hover:text-text'
           }`}
         >
-          SA↑
+          {'S\u0307a'}
         </button>
       </div>
 
       <div className="text-center space-y-6 bg-surface-raised border border-border rounded-2xl p-8">
         <div>
           <p className="text-sm text-text-muted">Note</p>
-          <p className="text-6xl font-bold mt-1">
-            {selected}
-            {selectedOctave === baseOctave + 1 && selected === 'SA' ? '↑' : ''}
-          </p>
+          <p className="text-6xl font-bold mt-1">{displayLabel}</p>
           <p className="text-xs text-text-muted mt-1">
-            {registerOptions.find((r) => r.octave === (selectedOctave === baseOctave + 1 ? baseOctave : selectedOctave))?.label ?? 'Middle'} register
+            {registerOptions.find((r) => r.octave === selectedOctave)?.label ?? 'Middle'} register
             {selectedOctave === baseOctave + 1 ? ' (upper)' : ''}
           </p>
         </div>
@@ -111,8 +114,12 @@ export function NoteReferenceScreen() {
         </button>
       </div>
 
+      <div className="mt-6">
+        <NotationLegend />
+      </div>
+
       <p className="text-xs text-text-muted text-center mt-6">
-        Upper SA (SA↑) plays one octave higher — the same note at the top of the scale.
+        {'Ṡa'} (dot above) is the same Sa one octave higher — the top of the scale.
       </p>
     </Layout>
   )
