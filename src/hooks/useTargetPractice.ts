@@ -3,6 +3,7 @@ import type { FluteKey, NoteResult, PracticeSession } from '../types'
 import type { NoteTarget } from '../music/register'
 import { matchToTarget, getTargetFrequency, noteTargetLabel } from '../music/register'
 import { noteDistance, centsToTuningLabel } from '../music/notes'
+import { LONG_TONE_TOLERANCE_CENTS } from '../music/longTone'
 import { usePitchDetection } from './usePitchDetection'
 import { usePitchChart } from './usePitchChart'
 import { usePracticeFeedback } from './usePracticeFeedback'
@@ -57,6 +58,13 @@ export function useTargetPractice({
   targetBpm,
   baseOctave = 5,
 }: UseTargetPracticeOptions) {
+  // Long-tone holds use a tighter pitch margin — the exercise is about a
+  // steady, centered pitch, not merely "close enough".
+  const effectiveToleranceCents =
+    evaluationMode === 'long-tone'
+      ? Math.min(toleranceCents, LONG_TONE_TOLERANCE_CENTS)
+      : toleranceCents
+
   const [phase, setPhase] = useState<PracticePhase>('play')
   const [currentIndex, setCurrentIndex] = useState(0)
   const [loopCount, setLoopCount] = useState(0)
@@ -138,8 +146,8 @@ export function useTargetPractice({
 
   const isNoteClose = useCallback(() => {
     if (!isTargetMatch()) return false
-    return Math.abs(targetCents) > toleranceCents
-  }, [isTargetMatch, targetCents, toleranceCents])
+    return Math.abs(targetCents) > effectiveToleranceCents
+  }, [isTargetMatch, targetCents, effectiveToleranceCents])
 
   const rawFeedback: FeedbackState = useMemo(() => {
     if (
@@ -238,7 +246,16 @@ export function useTargetPractice({
 
     const interval = setInterval(() => {
       const r = readingRef.current
-      if (!r.isPlaying || r.confidence < CONFIDENCE_THRESHOLD) return
+      if (!r.isPlaying || r.confidence < CONFIDENCE_THRESHOLD) {
+        // Long-tone holds must be continuous: a silence or confidence
+        // dropout breaks the hold just like a wrong pitch does.
+        if (evaluationMode === 'long-tone') {
+          confirmCountRef.current = 0
+          pendingCentsRef.current = []
+          firstMatchTimeRef.current = 0
+        }
+        return
+      }
 
       const { matches } = matchToTarget(r.frequency, r.note, r.octave, target, fluteKey)
       const expected = getTargetFrequency(target, fluteKey)
@@ -259,7 +276,7 @@ export function useTargetPractice({
         )
       }
 
-      if (matches && centsOff <= toleranceCents) {
+      if (matches && centsOff <= effectiveToleranceCents) {
         // Matching reading — accumulate confirmation
         if (confirmCountRef.current === 0) {
           firstMatchTimeRef.current = Date.now()
@@ -456,7 +473,7 @@ export function useTargetPractice({
       }
     }, pollInterval)
     return () => clearInterval(interval)
-  }, [phase, target, currentIndex, targets.length, fluteKey, loop, onComplete, toleranceCents, confirmPolls, pollInterval, minHoldDuration, maxHoldDuration, evaluationMode, stabilityThreshold, targetBpm])
+  }, [phase, target, currentIndex, targets.length, fluteKey, loop, onComplete, effectiveToleranceCents, confirmPolls, pollInterval, minHoldDuration, maxHoldDuration, evaluationMode, stabilityThreshold, targetBpm])
 
   const buildSession = (
     mode: PracticeSession['mode'],

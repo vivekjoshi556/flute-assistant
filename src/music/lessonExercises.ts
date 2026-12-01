@@ -174,7 +174,7 @@ export const LESSON_EXERCISES: PracticeExercise[] = [
     lessonId: 'komal-swar',
     title: 'Komal Re — Long Tone Calibration',
     description:
-      'Hold komal Re for 8+ seconds to calibrate your half-hole technique. Focus on unwavering pitch and steady breath.',
+      'Hold komal Re for the target hold shown above to calibrate your half-hole technique. Focus on unwavering pitch and steady breath.',
     notes: ['Re(k)'],
     successMessage: 'Your komal Re half-hole is stabilizing — this foundation is crucial.',
     estimatedMinutes: 5,
@@ -187,7 +187,7 @@ export const LESSON_EXERCISES: PracticeExercise[] = [
     lessonId: 'komal-swar',
     title: 'Komal Ga — Long Tone Calibration',
     description:
-      'Hold komal Ga for 8+ seconds to calibrate your half-hole technique. The finger must be placed precisely and consistently.',
+      'Hold komal Ga for the target hold shown above to calibrate your half-hole technique. The finger must be placed precisely and consistently.',
     notes: ['Ga(k)'],
     successMessage: 'Komal Ga stability is improving — keep working on that subtle finger placement.',
     estimatedMinutes: 5,
@@ -200,7 +200,7 @@ export const LESSON_EXERCISES: PracticeExercise[] = [
     lessonId: 'komal-swar',
     title: 'Komal Dha — Long Tone Calibration',
     description:
-      'Hold komal Dha for 8+ seconds. This is often the most difficult komal note due to finger positioning.',
+      'Hold komal Dha for the target hold shown above. This is often the most difficult komal note due to finger positioning.',
     notes: ['Dha(k)'],
     successMessage: 'Komal Dha long tones are challenging — you\'re building serious technique.',
     estimatedMinutes: 5,
@@ -213,7 +213,7 @@ export const LESSON_EXERCISES: PracticeExercise[] = [
     lessonId: 'komal-swar',
     title: 'Komal Ni — Long Tone Calibration',
     description:
-      'Hold komal Ni for 8+ seconds. The upper-register komal requires both finger control and breath support.',
+      'Hold komal Ni for the target hold shown above. The upper-register komal requires both finger control and breath support.',
     notes: ['Ni(k)'],
     successMessage: 'Komal Ni long tones demand finesse — your control is developing.',
     estimatedMinutes: 5,
@@ -642,7 +642,7 @@ export const LESSON_EXERCISES: PracticeExercise[] = [
     lessonId: 'breath-tone',
     title: 'Long Tone Scale',
     description:
-      'The single best tone exercise: hold each swar as long as possible with steady, even sound. Covers your full playable range — lower Pa to higher Pa. Aim for 8+ seconds per note.',
+      'The single best tone exercise: hold each swar as long as possible with steady, even sound. Covers your full playable range — lower Pa to higher Pa. Aim for the per-note hold target shown above.',
     notes: ['P\u0323a', 'D\u0323ha', 'N\u0323i', 'Sa', 'Re', 'Ga', 'Ma', 'Pa', 'Dha', 'Ni', 'S\u0307a', 'R\u0307e', 'G\u0307a', 'M\u0307a', 'P\u0307a'],
     successMessage: 'Your breath and embouchure are strengthening with every long tone.',
     estimatedMinutes: 8,

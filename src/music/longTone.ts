@@ -3,17 +3,25 @@ import { getExerciseById } from './lessonExercises'
 
 // ─── Adaptive long-tone hold targets ─────────────────────────────────────────
 // The hold timer for 'long-tone' exercises grows as the player earns it:
-// hold the current target on EVERY note for DAYS_REQUIRED consecutive days
-// and the target steps up. It never steps down, and it is capped.
+// hold the current target at QUALIFYING_ACCURACY or better on
+// DAYS_REQUIRED consecutive practice days — rest days (Sundays) don't
+// break the streak — and the target steps up. It never steps down, and
+// it is capped.
 
 /** Hold targets in seconds, in order. Last entry is the ceiling. */
-export const LONG_TONE_LEVELS = [8, 10, 13, 16, 20, 25, 30] as const
+export const LONG_TONE_LEVELS = [10, 13, 16, 20, 25, 30] as const
 
 /** Consecutive qualifying days needed to unlock the next level. */
 export const LONG_TONE_DAYS_REQUIRED = 3
 
-/** Minimum average accuracy for a session to count toward progression. */
-const MIN_QUALIFYING_ACCURACY = 50
+/** Minimum session accuracy for a day to count toward progression. */
+export const LONG_TONE_QUALIFYING_ACCURACY = 85
+
+/** Long-tone holds use a tighter pitch margin than other exercises. */
+export const LONG_TONE_TOLERANCE_CENTS = 20
+
+/** Weekdays where skipping practice does not break the streak (0 = Sunday). */
+const REST_DAYS = new Set([0])
 
 const STORAGE_KEY = 'bansuri-long-tone'
 
@@ -30,10 +38,21 @@ function todayStr(): string {
   return new Date().toISOString().slice(0, 10)
 }
 
-function yesterdayStr(): string {
-  const d = new Date()
-  d.setDate(d.getDate() - 1)
-  return d.toISOString().slice(0, 10)
+/**
+ * Does the gap between the last qualifying day and today consist only of
+ * rest days? A single Sunday between Saturday and Monday keeps the streak;
+ * any other missed day breaks it.
+ */
+function streakContinues(lastQualifyDate: string | null, today: string): boolean {
+  if (!lastQualifyDate) return false
+  const cursor = new Date(`${lastQualifyDate}T00:00:00`)
+  const end = new Date(`${today}T00:00:00`)
+  while (cursor.getTime() < end.getTime()) {
+    cursor.setDate(cursor.getDate() + 1)
+    if (cursor.getTime() === end.getTime()) return true
+    if (!REST_DAYS.has(cursor.getDay())) return false
+  }
+  return false
 }
 
 export function loadLongToneProgress(): LongToneProgress {
@@ -87,9 +106,10 @@ export function isLongToneExercise(session: PracticeSession): boolean {
 /**
  * Fold a finished long-tone session into the progression.
  * A session qualifies when EVERY note was held for at least the current
- * target and the run was reasonably clean. Qualification on
- * LONG_TONE_DAYS_REQUIRED consecutive days unlocks the next level —
- * the target never decreases.
+ * target at LONG_TONE_QUALIFYING_ACCURACY or better on average.
+ * Qualification on LONG_TONE_DAYS_REQUIRED consecutive practice days
+ * unlocks the next level — rest days don't break the streak, and the
+ * target never decreases.
  */
 export function recordLongToneSession(session: PracticeSession): LongToneProgress {
   const prev = loadLongToneProgress()
@@ -97,13 +117,15 @@ export function recordLongToneSession(session: PracticeSession): LongToneProgres
 
   const results = session.noteResults
   if (results.length === 0) return prev
-  if (session.averageAccuracy < MIN_QUALIFYING_ACCURACY) return prev
+  if (session.averageAccuracy < LONG_TONE_QUALIFYING_ACCURACY) return prev
   if (!results.every((r) => r.durationHeld >= prev.targetSeconds)) return prev
 
   const today = todayStr()
   if (prev.lastQualifyDate === today) return prev // already counted today
 
-  const days = prev.lastQualifyDate === yesterdayStr() ? prev.daysAtLevel + 1 : 1
+  const days = streakContinues(prev.lastQualifyDate, today)
+    ? prev.daysAtLevel + 1
+    : 1
 
   if (days >= LONG_TONE_DAYS_REQUIRED) {
     const next = nextLongToneLevel(prev.targetSeconds) ?? prev.targetSeconds

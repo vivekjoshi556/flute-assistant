@@ -11,6 +11,7 @@ import {
   loadLongToneProgress,
   nextLongToneLevel,
   LONG_TONE_DAYS_REQUIRED,
+  LONG_TONE_QUALIFYING_ACCURACY,
   type LongToneProgress,
 } from '../music/longTone'
 
@@ -191,8 +192,10 @@ function LongToneProgressCard({
         />
       </div>
       <p className="mt-1.5 text-[11px] text-text-muted">
-        Hold every note for the full {effectiveTarget}s on{' '}
-        {LONG_TONE_DAYS_REQUIRED} consecutive days to unlock the next level — it never goes down.
+        Hold every note for the full {effectiveTarget}s at{' '}
+        {LONG_TONE_QUALIFYING_ACCURACY}%+ accuracy on {LONG_TONE_DAYS_REQUIRED}{' '}
+        consecutive days to unlock the next level — Sundays off don't break
+        the streak, and it never goes down.
       </p>
     </div>
   )
