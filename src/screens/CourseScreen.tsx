@@ -69,31 +69,34 @@ export function CourseScreen() {
 
   return (
     <Layout>
-      <div className="max-w-2xl mx-auto px-4 py-6">
+      <div className="max-w-2xl mx-auto py-6">
         {/* Header */}
-        <div className="mb-6">
-          <h1 className="text-2xl font-bold text-text">Your Practice Path</h1>
-          <p className="text-sm text-text-muted mt-1">
+        <div className="mb-8 animate-fade-up">
+          <p className="label-caps mb-2">Guided course</p>
+          <h1 className="font-display text-4xl font-semibold text-text">Your Practice Path</h1>
+          <p className="text-sm text-text-muted mt-2 max-w-xl">
             A guided riyaz course — alankar warm-up every day, then staged steps that
             take several days each. Practice anything anytime; this is just today's
             suggestion.
           </p>
-          <div className="mt-3 flex items-center gap-3">
-            <div className="flex-1 h-2 bg-surface-overlay rounded-full overflow-hidden">
+          <div className="mt-5 flex items-center gap-4">
+            <div className="flex-1 h-1.5 bg-surface-overlay rounded-full overflow-hidden ring-1 ring-inset ring-border/50">
               <div
-                className="h-full bg-accent rounded-full transition-all"
+                className="h-full bg-gradient-to-r from-accent-dim to-accent rounded-full transition-all duration-500"
                 style={{ width: `${(course.completedCount / course.totalSteps) * 100}%` }}
               />
             </div>
-            <span className="text-xs text-text-muted whitespace-nowrap">
+            <span className="text-xs text-text-muted whitespace-nowrap tabular-nums">
               {course.completedCount}/{course.totalSteps} steps
             </span>
           </div>
         </div>
 
         {/* Today's plan */}
-        <div className="bg-surface-raised border border-accent/30 rounded-2xl p-5 mb-8">
-          <p className="text-[11px] font-semibold tracking-widest text-accent uppercase mb-3">
+        <div className="relative overflow-hidden surface-card border-accent/25 mb-10 animate-fade-up" style={{ animationDelay: '60ms' }}>
+          <div className="pointer-events-none absolute -top-20 -right-20 h-48 w-48 rounded-full bg-accent/10 blur-3xl" />
+          <div className="relative p-6">
+          <p className="label-caps text-accent! mb-4">
             Today's Plan
           </p>
           <div className="space-y-3">
@@ -158,6 +161,7 @@ export function CourseScreen() {
               </p>
             )}
           </div>
+          </div>
         </div>
 
         {/* Stages */}
@@ -169,15 +173,15 @@ export function CourseScreen() {
             return (
               <section key={stage.id}>
                 <div className="flex items-baseline justify-between mb-3">
-                  <h2 className="text-lg font-bold text-text flex items-center gap-2">
+                  <h2 className="font-display text-2xl font-semibold text-text flex items-center gap-2.5">
                     <span>{stage.icon}</span> {stage.name}
                   </h2>
-                  <span className="text-xs text-text-muted">
+                  <span className="text-xs text-text-muted tabular-nums">
                     {prog.total > 0 ? `${prog.done}/${prog.total} done` : 'every day'}
                   </span>
                 </div>
-                <p className="text-xs text-text-muted mb-3 -mt-1">{stage.tagline}</p>
-                <div className="space-y-2">
+                <p className="text-xs text-text-muted mb-4 -mt-1">{stage.tagline}</p>
+                <div className="space-y-2.5">
                   {steps.map((step) => {
                     const info = course.statusFor(step)
                     const chip = statusChip(step, info)
@@ -185,12 +189,16 @@ export function CourseScreen() {
                     return (
                       <div
                         key={step.id}
-                        className={`bg-surface-raised border rounded-xl px-4 py-3 ${
-                          isToday ? 'border-accent/40' : 'border-border'
+                        className={`group rounded-2xl border px-5 py-4 transition-all duration-200 ${
+                          isToday
+                            ? 'border-accent/40 bg-accent/[0.05] shadow-[0_0_16px_rgba(212,175,55,0.08)]'
+                            : 'border-border bg-surface-raised/70 hover:border-accent/30 hover:bg-surface-overlay'
                         }`}
                       >
-                        <div className="flex items-center gap-3">
-                          <span className="text-lg">{step.icon}</span>
+                        <div className="flex items-center gap-4">
+                          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border/60 bg-surface/60 text-lg">
+                            {step.icon}
+                          </span>
                           <div className="flex-1 min-w-0">
                             <div className="flex items-center gap-2 flex-wrap">
                               <p className="text-sm font-semibold text-text">

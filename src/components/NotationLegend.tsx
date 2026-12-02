@@ -4,8 +4,8 @@ import { ORNAMENT_LEGEND } from '../music/notation'
  *  are assumed known and intentionally left out. */
 export function NotationLegend() {
   return (
-    <div className="rounded-xl border border-border bg-surface-raised p-4">
-      <h3 className="text-xs font-medium uppercase tracking-wider text-text-muted mb-3">
+    <div className="surface-card p-5">
+      <h3 className="label-caps mb-4">
         Notation Guide
       </h3>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2">

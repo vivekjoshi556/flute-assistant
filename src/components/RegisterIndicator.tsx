@@ -48,8 +48,8 @@ export function RegisterIndicator({
       : 'middle'
 
   return (
-    <div className="bg-surface-raised border border-border rounded-xl p-4">
-      <h3 className="text-xs font-medium text-text-muted uppercase tracking-wider mb-3">
+    <div className="surface-card p-5">
+      <h3 className="label-caps mb-4">
         Pitch Register
       </h3>
 
@@ -60,7 +60,7 @@ export function RegisterIndicator({
           return (
             <div
               key={reg}
-              className={`flex-1 text-center py-2 rounded-lg border text-xs font-medium transition-colors ${
+              className={`flex-1 rounded-lg border py-2.5 text-center text-xs font-medium transition-colors ${
                 isActive
                   ? 'bg-accent/20 border-accent/50 text-accent'
                   : isTarget

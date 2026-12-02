@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, type ReactNode } from 'react'
 import type { AppSettings, PracticeSession, UserStats } from '../types'
 import { useLocalStorage } from '../hooks/useLocalStorage'
 import { useCourseProgress, type UseCourseReturn } from '../hooks/useCourse'
+import { useCurriculumProgress, type UseCurriculumReturn } from '../hooks/useCurriculum'
 import { recordLongToneSession } from '../music/longTone'
 
 interface AppContextValue {
@@ -13,6 +14,8 @@ interface AppContextValue {
   setActiveSession: (session: PracticeSession | null) => void
   /** Guided-course progress (daily warm-up + staged steps). */
   course: UseCourseReturn
+  /** Long-term mastery-based curriculum progress. */
+  curriculum: UseCurriculumReturn
 }
 
 const AppContext = createContext<AppContextValue | null>(null)
@@ -28,16 +31,20 @@ export function AppProvider({
 }) {
   const { settings, stats, updateSettings, saveSession: saveStatsSession } = useLocalStorage()
   const course = useCourseProgress()
+  const curriculum = useCurriculumProgress()
   const recordCourseSession = course.recordSession
+  const recordCurriculumSession = curriculum.recordSession
 
-  // Every finished session feeds both stats (scores/history) and the course.
+  // Every finished session feeds stats, the course, long-tone tracking, and
+  // the long-term curriculum.
   const saveSession = useCallback(
     (session: PracticeSession) => {
       saveStatsSession(session)
       recordCourseSession(session)
+      recordCurriculumSession(session)
       recordLongToneSession(session)
     },
-    [saveStatsSession, recordCourseSession],
+    [saveStatsSession, recordCourseSession, recordCurriculumSession],
   )
 
   return (
@@ -50,6 +57,7 @@ export function AppProvider({
         activeSession,
         setActiveSession,
         course,
+        curriculum,
       }}
     >
       {children}

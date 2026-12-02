@@ -57,7 +57,7 @@ export function BreathIndicator({ breath }: BreathIndicatorProps) {
               isNewRecord 
                 ? 'text-warning drop-shadow-[0_0_8px_rgba(250,204,21,0.8)]' 
                 : isPlaying
-                  ? 'text-accent drop-shadow-[0_0_8px_rgba(56,189,248,0.5)]'
+                  ? 'text-accent drop-shadow-[0_0_8px_rgba(212,175,55,0.55)]'
                   : 'text-transparent'
             }`}
           />

@@ -148,10 +148,10 @@ export function GuidedPracticeScreen() {
                 key={opt.type}
                 type="button"
                 onClick={() => startExercise(opt.type)}
-                className={`relative py-4 px-6 rounded-xl bg-surface-raised border transition-all text-left overflow-hidden ${
+                className={`relative rounded-2xl border bg-surface-raised/70 py-5 px-6 text-left transition-all duration-200 overflow-hidden ${
                   isActive
-                    ? 'border-accent shadow-[0_0_12px_rgba(196,160,56,0.15)] scale-[1.01]'
-                    : 'border-border hover:border-accent'
+                    ? 'border-accent shadow-[0_0_18px_rgba(212,175,55,0.18)] scale-[1.01] bg-accent/[0.06]'
+                    : 'border-border hover:border-accent/40 hover:bg-surface-overlay hover:-translate-y-0.5'
                 }`}
               >
                 {noteHint && (
@@ -163,7 +163,7 @@ export function GuidedPracticeScreen() {
                     {noteHint}
                   </span>
                 )}
-                <span className="font-medium text-text">{opt.label}</span>
+                <span className="font-display text-lg font-semibold text-text">{opt.label}</span>
                 <p className="text-sm text-text-muted mt-0.5">{opt.desc}</p>
                 {isActive && voiceNav.holdProgress > 0 && (
                   <div
@@ -201,7 +201,7 @@ export function GuidedPracticeScreen() {
             <button
               type="button"
               onClick={finishSession}
-              className="px-6 py-3 rounded-full border border-border text-text-muted hover:text-text"
+              className="btn-secondary text-sm"
             >
               End Early
             </button>

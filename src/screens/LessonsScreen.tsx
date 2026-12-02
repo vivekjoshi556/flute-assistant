@@ -51,7 +51,7 @@ export function LessonsScreen() {
           const lessons = LESSONS.filter(l => l.module === mod.id).sort((a, b) => a.order - b.order)
 
           return (
-            <div key={mod.id} className="bg-surface border border-border rounded-xl overflow-hidden">
+            <div key={mod.id} className="bg-surface border border-border rounded-2xl overflow-hidden">
               {/* Module Header */}
               <button
                 className="w-full px-4 py-4 flex items-center justify-between bg-surface-raised hover:bg-surface-overlay transition-colors text-left"
@@ -60,7 +60,7 @@ export function LessonsScreen() {
                 <div className="flex items-center gap-4">
                   <span className="text-3xl" aria-hidden="true">{mod.icon}</span>
                   <div>
-                    <h2 className="text-xl font-bold text-text">Module {mod.order}: {mod.name}</h2>
+                    <h2 className="font-display text-2xl font-semibold text-text">Module {mod.order}: {mod.name}</h2>
                     <p className="text-sm text-text-muted mt-1">{mod.description}</p>
                   </div>
                 </div>
@@ -69,9 +69,9 @@ export function LessonsScreen() {
                     <div className="text-sm font-medium text-text-muted">
                       {stats.completed} / {stats.total}
                     </div>
-                    <div className="w-24 h-2 bg-surface-overlay rounded-full overflow-hidden border border-border">
-                      <div 
-                        className="h-full bg-accent transition-all duration-500" 
+                    <div className="w-24 h-1.5 bg-surface-overlay rounded-full overflow-hidden">
+                      <div
+                        className="h-full bg-gradient-to-r from-accent-dim to-accent rounded-full transition-all duration-500"
                         style={{ width: `${(stats.completed / stats.total) * 100}%` }}
                       />
                     </div>

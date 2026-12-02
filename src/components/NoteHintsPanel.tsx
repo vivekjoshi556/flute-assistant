@@ -5,8 +5,8 @@ export function NoteHintsPanel({ note }: { note: IndianNote }) {
   const hint = getNoteHint(note)
 
   return (
-    <aside className="bg-surface-raised border border-border rounded-xl p-4 h-full">
-      <h3 className="text-xs font-medium text-text-muted uppercase tracking-wider mb-3">
+    <aside className="surface-card h-full p-5">
+      <h3 className="label-caps mb-4">
         How to play {note}
       </h3>
       <div className="space-y-3 text-sm">

@@ -43,7 +43,7 @@ export function NoteWheel({ detectedNote, targetNote }: NoteWheelProps) {
           cy={CY}
           r={RADIUS + 5}
           fill="none"
-          stroke="#38342a"
+          stroke="#453a28"
           strokeWidth="0.5"
         />
         {/* Inner subtle ring */}
@@ -52,7 +52,7 @@ export function NoteWheel({ detectedNote, targetNote }: NoteWheelProps) {
           cy={CY}
           r="8"
           fill="none"
-          stroke="#38342a"
+          stroke="#453a28"
           strokeWidth="0.5"
         />
 
@@ -70,7 +70,7 @@ export function NoteWheel({ detectedNote, targetNote }: NoteWheelProps) {
                   cx={pos.x}
                   cy={pos.y}
                   r="7"
-                  fill="rgba(196,160,56,0.18)"
+                  fill="rgba(212,175,55,0.18)"
                   stroke="none"
                 />
               )}
@@ -82,7 +82,7 @@ export function NoteWheel({ detectedNote, targetNote }: NoteWheelProps) {
                   cy={pos.y}
                   r="6.5"
                   fill="none"
-                  stroke="rgba(196,160,56,0.7)"
+                  stroke="rgba(212,175,55,0.7)"
                   strokeWidth="1"
                   strokeDasharray="2 2"
                   className="glow-pulse"
@@ -95,8 +95,8 @@ export function NoteWheel({ detectedNote, targetNote }: NoteWheelProps) {
                   cx={pos.x}
                   cy={pos.y}
                   r="6.5"
-                  fill="rgba(196,160,56,0.25)"
-                  stroke="rgba(196,160,56,0.9)"
+                  fill="rgba(212,175,55,0.25)"
+                  stroke="rgba(212,175,55,0.9)"
                   strokeWidth="1.2"
                 />
               )}
@@ -108,8 +108,8 @@ export function NoteWheel({ detectedNote, targetNote }: NoteWheelProps) {
                 r={isDetected || isTarget ? 3.5 : 2}
                 fill={
                   isDetected || isTarget
-                    ? '#c4a038'
-                    : '#3a3428'
+                    ? '#d4af37'
+                    : '#33291c'
                 }
               />
 
@@ -122,10 +122,10 @@ export function NoteWheel({ detectedNote, targetNote }: NoteWheelProps) {
                 fontWeight={isDetected || isTarget ? '700' : '400'}
                 fill={
                   isDetected || isTarget
-                    ? '#c4a038'
-                    : '#717885'
+                    ? '#d4af37'
+                    : '#8a7c66'
                 }
-                style={{ fontFamily: 'Inter, system-ui' }}
+                style={{ fontFamily: "'DM Sans', system-ui, sans-serif" }}
               >
                 {note}
               </text>

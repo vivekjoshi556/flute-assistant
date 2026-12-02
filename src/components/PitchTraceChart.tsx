@@ -109,7 +109,7 @@ export function PitchTraceChart({
   const displayActualLabel = liveActualLabel ?? points.at(-1)?.actualLabel ?? 'Played'
 
   return (
-    <div className="w-full bg-surface-raised border border-border rounded-xl overflow-hidden">
+    <div className="surface-card w-full overflow-hidden">
       {/* Header with live labels */}
       <div className="px-4 pt-3 pb-2 border-b border-border/60 bg-surface-overlay/40">
         <div className="flex items-start justify-between gap-3 flex-wrap">
@@ -118,10 +118,10 @@ export function PitchTraceChart({
           </h3>
           <div className="flex flex-col sm:flex-row gap-2 sm:gap-4 text-xs">
             <div className="flex items-center gap-2 bg-surface-raised/80 rounded-lg px-2.5 py-1.5 border border-border/50">
-              <span className="w-3 h-3 rounded-full bg-slate-500/80 shrink-0" />
+              <span className="w-3 h-3 rounded-full bg-text-faint/70 shrink-0" />
               <div>
                 <span className="text-text-muted">Expected · </span>
-                <span className="font-semibold text-slate-300">
+                <span className="font-semibold text-text-muted/90">
                   {displayExpectedLabel}
                 </span>
                 {displayExpected && (
@@ -157,12 +157,12 @@ export function PitchTraceChart({
         >
           <defs>
             <linearGradient id="actualGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#c4a038" stopOpacity="0.22" />
-              <stop offset="100%" stopColor="#c4a038" stopOpacity="0" />
+              <stop offset="0%" stopColor="#d4af37" stopOpacity="0.22" />
+              <stop offset="100%" stopColor="#d4af37" stopOpacity="0" />
             </linearGradient>
             <linearGradient id="expectedGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#7a7060" stopOpacity="0.12" />
-              <stop offset="100%" stopColor="#7a7060" stopOpacity="0" />
+              <stop offset="0%" stopColor="#8a7c66" stopOpacity="0.12" />
+              <stop offset="100%" stopColor="#8a7c66" stopOpacity="0" />
             </linearGradient>
           </defs>
 
@@ -170,7 +170,7 @@ export function PitchTraceChart({
           <text
             x={10}
             y={padding.top + chartH / 2}
-            fill="#8a8070"
+            fill="#a3907a"
             fontSize="9"
             transform={`rotate(-90, 10, ${padding.top + chartH / 2})`}
             textAnchor="middle"
@@ -186,7 +186,7 @@ export function PitchTraceChart({
                 y1={chart.toY(tick)}
                 x2={width - padding.right}
                 y2={chart.toY(tick)}
-                stroke="#38342a"
+                stroke="#453a28"
                 strokeWidth="1"
                 strokeDasharray="4 6"
               />
@@ -194,7 +194,7 @@ export function PitchTraceChart({
                 x={padding.left - 8}
                 y={chart.toY(tick) + 3}
                 textAnchor="end"
-                fill="#8a8070"
+                fill="#a3907a"
                 fontSize="10"
                 fontFamily="ui-monospace, monospace"
               >
@@ -216,7 +216,7 @@ export function PitchTraceChart({
             <path
               d={chart.expectedPath}
               fill="none"
-              stroke="#7a7060"
+              stroke="#8a7c66"
               strokeWidth="2"
               strokeDasharray="8 5"
               strokeLinecap="round"
@@ -229,7 +229,7 @@ export function PitchTraceChart({
             <path
               d={chart.actualPath}
               fill="none"
-              stroke="#c4a038"
+              stroke="#d4af37"
               strokeWidth="2.5"
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -243,12 +243,12 @@ export function PitchTraceChart({
                 cx={chart.endX}
                 cy={chart.endExpectedY}
                 r="4"
-                fill="#7a7060"
+                fill="#8a7c66"
               />
               <text
                 x={chart.endX + 6}
                 y={chart.endExpectedY + 3}
-                fill="#7a7060"
+                fill="#8a7c66"
                 fontSize="9"
                 fontWeight="600"
               >
@@ -262,12 +262,12 @@ export function PitchTraceChart({
                 cx={chart.endX}
                 cy={chart.endActualY}
                 r="4.5"
-                fill="#c4a038"
+                fill="#d4af37"
               />
               <text
                 x={chart.endX + 6}
                 y={chart.endActualY + 3}
-                fill="#c4a038"
+                fill="#d4af37"
                 fontSize="9"
                 fontWeight="600"
               >
@@ -282,7 +282,7 @@ export function PitchTraceChart({
               x={width / 2}
               y={padding.top + chartH / 2}
               textAnchor="middle"
-              fill="#8a8070"
+              fill="#a3907a"
               fontSize="11"
             >
               Chart fills as you play…

@@ -221,7 +221,7 @@ export function SargamPracticeScreen() {
             if (items.length === 0) return null
             return (
               <div key={difficulty}>
-                <h2 className="text-sm font-medium text-text-muted uppercase tracking-wider mb-3">
+                <h2 className="label-caps mb-3">
                   {DIFFICULTY_LABELS[difficulty]}
                 </h2>
                 <div className="grid gap-2">
@@ -234,10 +234,10 @@ export function SargamPracticeScreen() {
                         key={sargam.id}
                         type="button"
                         onClick={() => startSargam(sargam)}
-                        className={`relative py-4 px-5 rounded-xl bg-surface-raised border transition-all text-left overflow-hidden ${
+                        className={`relative rounded-2xl border bg-surface-raised/70 py-4 px-5 text-left transition-all duration-200 overflow-hidden hover:-translate-y-0.5 ${
                           isActive
-                            ? 'border-accent shadow-[0_0_12px_rgba(196,160,56,0.15)] scale-[1.01]'
-                            : 'border-border hover:border-accent'
+                            ? 'border-accent shadow-[0_0_12px_rgba(212,175,55,0.15)] scale-[1.01]'
+                            : 'border-border hover:border-accent/40 hover:bg-surface-overlay'
                         }`}
                       >
                         {noteHint && (
@@ -250,7 +250,7 @@ export function SargamPracticeScreen() {
                           </span>
                         )}
                         <div className="flex justify-between items-start gap-2">
-                          <span className="font-medium text-text">{sargam.name}</span>
+                          <span className="font-display text-base font-semibold text-text">{sargam.name}</span>
                           {best !== null && (
                             <span className="text-xs text-accent shrink-0 mr-16">
                               Best {Math.round(best)}%
@@ -276,7 +276,7 @@ export function SargamPracticeScreen() {
           })}
           
           <div>
-            <h2 className="text-sm font-medium text-text-muted uppercase tracking-wider mb-3">
+            <h2 className="label-caps mb-3">
               Infinite Practice
             </h2>
             <div className="grid gap-2">
@@ -292,10 +292,10 @@ export function SargamPracticeScreen() {
                     key={opt.type}
                     type="button"
                     onClick={() => startInfinite(opt.type as any)}
-                    className={`relative py-4 px-5 rounded-xl bg-surface-raised border transition-all text-left overflow-hidden ${
+                    className={`relative rounded-2xl border bg-surface-raised/70 py-4 px-5 text-left transition-all duration-200 overflow-hidden hover:-translate-y-0.5 ${
                       isActive
-                        ? 'border-accent shadow-[0_0_12px_rgba(196,160,56,0.15)] scale-[1.01]'
-                        : 'border-border hover:border-accent'
+                        ? 'border-accent shadow-[0_0_12px_rgba(212,175,55,0.15)] scale-[1.01]'
+                        : 'border-border hover:border-accent/40 hover:bg-surface-overlay'
                     }`}
                   >
                     {noteHint && (
@@ -308,7 +308,7 @@ export function SargamPracticeScreen() {
                       </span>
                     )}
                     <div className="flex justify-between items-start gap-2">
-                      <span className="font-medium text-text">{opt.name}</span>
+                      <span className="font-display text-base font-semibold text-text">{opt.name}</span>
                     </div>
                     <p className="text-sm text-text-muted mt-1">{opt.desc}</p>
                     {isActive && voiceNav.holdProgress > 0 && (
@@ -348,7 +348,7 @@ export function SargamPracticeScreen() {
             <button
               type="button"
               onClick={finishSession}
-              className="px-6 py-3 rounded-full border border-border text-text-muted hover:text-text"
+              className="btn-secondary"
             >
               End Early
             </button>

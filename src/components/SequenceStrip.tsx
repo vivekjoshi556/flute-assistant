@@ -64,7 +64,7 @@ export function SequenceStrip({
                 shrink-0 rounded-lg px-3 py-1.5 font-mono text-sm font-bold tracking-wider
                 transition-all duration-300
                 ${isCurrent
-                  ? 'scale-110 bg-accent text-surface-raised shadow-[0_0_20px_rgba(61,214,168,0.35)]'
+                  ? 'scale-110 bg-accent text-surface shadow-[0_0_20px_rgba(212,175,55,0.35)]'
                   : isDone
                     ? 'bg-accent/15 text-accent/60 line-through opacity-50'
                     : 'bg-surface-overlay text-text-muted border border-border/50'

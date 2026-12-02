@@ -125,7 +125,7 @@ export function FreePracticeScreen() {
           <div className="flex flex-col items-center justify-between p-4 h-full bg-surface-overlay/10 backdrop-blur-md rounded-[2rem] border border-white/5 shadow-[0_8px_32px_rgba(0,0,0,0.12)]">
             <h3 className="text-[10px] text-text-muted uppercase tracking-widest mb-2">Pitch Stability</h3>
             <div className="flex items-center justify-center flex-1">
-              <span className="text-4xl font-mono font-bold tracking-tighter text-accent drop-shadow-[0_0_12px_rgba(56,189,248,0.4)]">
+              <span className="font-display text-5xl font-semibold tracking-tight text-accent drop-shadow-[0_0_14px_rgba(212,175,55,0.45)]">
                 {reading.isPlaying && reading.stability > 0 ? `${reading.stability}%` : '—'}
               </span>
             </div>
@@ -146,14 +146,14 @@ export function FreePracticeScreen() {
           <button
             type="button"
             onClick={() => setMicOn(!micOn)}
-            className="px-6 py-3 rounded-full border border-border text-text-muted hover:text-text transition-colors"
+            className="btn-secondary"
           >
             {isListening ? 'Pause Microphone' : 'Resume Microphone'}
           </button>
           <button
             type="button"
             onClick={endSession}
-            className="px-6 py-3 rounded-full bg-accent/20 text-accent border border-accent/40 hover:bg-accent/30 transition-colors"
+            className="btn-primary"
           >
             End Session
           </button>

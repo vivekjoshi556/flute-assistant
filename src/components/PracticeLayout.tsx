@@ -113,15 +113,15 @@ export function PracticeLayout({
     <div className="flex flex-col gap-5">
       {/* Target + inline tuning — no separate panel */}
       <div className="text-center">
-        <p className="mb-1 text-xs uppercase tracking-widest text-text-muted">
+        <p className="label-caps mb-2">
           {statusLabel}
           {targetSequence && targetSequence.length > 1 && (
-            <span className="ml-2 normal-case">
+            <span className="ml-2 normal-case tracking-normal text-text-faint">
               · {currentIndex + 1} / {targetSequence.length}
             </span>
           )}
         </p>
-        <p className="text-6xl font-semibold tracking-[0.15em] text-text sm:text-7xl">
+        <p className="font-display text-7xl font-semibold tracking-[0.12em] text-text sm:text-8xl">
           {targetLabel ?? '—'}
         </p>
         {target?.variant === 'komal' && (
@@ -187,13 +187,14 @@ export function PracticeLayout({
           <button
             type="button"
             onClick={() => setShowDetails((v) => !v)}
-            className="w-full rounded-lg border border-border/40 py-2 text-xs text-text-muted transition-colors hover:text-text"
+            className="group flex w-full items-center justify-center gap-2 rounded-lg border border-border/50 py-2.5 text-xs text-text-muted transition-all hover:border-accent/30 hover:text-text"
           >
+            <span className={`inline-block transition-transform duration-200 ${showDetails ? 'rotate-180' : ''}`}>▾</span>
             {showDetails ? 'Hide details' : 'Show details'}
           </button>
 
           {showDetails && (
-            <div className="grid grid-cols-2 gap-2 rounded-xl border border-border/40 bg-surface-overlay/40 p-3 text-xs sm:grid-cols-4">
+            <div className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-border/50 bg-border/40 sm:grid-cols-4">
               <DetailCell label="Target" value={targetLabel ?? '—'} />
               <DetailCell
                 label="Expected"
@@ -214,7 +215,7 @@ export function PracticeLayout({
               <NoteHintsPanel note={target.note} />
             ) : (
               <div className="min-h-[140px] rounded-xl border border-border/30 bg-surface-raised/30 p-4">
-                <p className="text-xs text-text-muted">
+                <p className="text-xs text-text-faint italic">
                   Hints appear when you need help.
                 </p>
               </div>
@@ -237,9 +238,9 @@ export function PracticeLayout({
 
 function DetailCell({ label, value }: { label: string; value: string }) {
   return (
-    <div>
-      <p className="text-text-muted">{label}</p>
-      <p className="font-medium text-text">{value}</p>
+    <div className="bg-surface px-3 py-2.5">
+      <p className="label-caps text-[9px]!">{label}</p>
+      <p className="mt-0.5 font-medium text-text">{value}</p>
     </div>
   )
 }

@@ -247,7 +247,7 @@ export function ScaleTrainerScreen() {
     return (
       <Layout title="Scale Trainer" backTo="/">
         <div className="text-center mb-8">
-          <h2 className="text-xl font-medium">Playable Range</h2>
+          <h2 className="font-display text-3xl font-semibold text-text">Playable Range</h2>
           <p className="text-text-muted text-sm mt-2">
             Lower Pa to higher Pa — the full range your bansuri covers.
           </p>
@@ -263,10 +263,10 @@ export function ScaleTrainerScreen() {
           <button
             type="button"
             onClick={() => startScale('ascending')}
-            className={`relative py-4 px-6 rounded-xl bg-surface-raised border transition-all text-left overflow-hidden ${
+            className={`relative rounded-2xl border bg-surface-raised/70 py-5 px-6 text-left transition-all duration-200 overflow-hidden hover:-translate-y-0.5 ${
               isSaActive
-                ? 'border-accent shadow-[0_0_12px_rgba(196,160,56,0.15)] scale-[1.01]'
-                : 'border-border hover:border-accent'
+                ? 'border-accent shadow-[0_0_12px_rgba(212,175,55,0.15)] scale-[1.01]'
+                : 'border-border hover:border-accent/40 hover:bg-surface-overlay'
             }`}
           >
             <span className={`absolute top-4 right-4 text-[10px] font-extrabold tracking-wider border px-2 py-0.5 rounded-md font-mono uppercase shadow-sm transition-colors ${
@@ -276,7 +276,7 @@ export function ScaleTrainerScreen() {
             }`}>
               SA
             </span>
-            <span className="font-medium">Ascending</span>
+            <span className="font-display text-lg font-semibold text-text">Ascending</span>
             <p className="text-sm text-text-muted">Lower Pa → higher Pa</p>
             {isSaActive && voiceNav.holdProgress > 0 && (
               <div
@@ -288,10 +288,10 @@ export function ScaleTrainerScreen() {
           <button
             type="button"
             onClick={() => startScale('descending')}
-            className={`relative py-4 px-6 rounded-xl bg-surface-raised border transition-all text-left overflow-hidden ${
+            className={`relative rounded-2xl border bg-surface-raised/70 py-5 px-6 text-left transition-all duration-200 overflow-hidden hover:-translate-y-0.5 ${
               isReActive
-                ? 'border-accent shadow-[0_0_12px_rgba(196,160,56,0.15)] scale-[1.01]'
-                : 'border-border hover:border-accent'
+                ? 'border-accent shadow-[0_0_12px_rgba(212,175,55,0.15)] scale-[1.01]'
+                : 'border-border hover:border-accent/40 hover:bg-surface-overlay'
             }`}
           >
             <span className={`absolute top-4 right-4 text-[10px] font-extrabold tracking-wider border px-2 py-0.5 rounded-md font-mono uppercase shadow-sm transition-colors ${
@@ -301,7 +301,7 @@ export function ScaleTrainerScreen() {
             }`}>
               RE
             </span>
-            <span className="font-medium">Descending</span>
+            <span className="font-display text-lg font-semibold text-text">Descending</span>
             <p className="text-sm text-text-muted">Higher Pa → lower Pa</p>
             {isReActive && voiceNav.holdProgress > 0 && (
               <div
@@ -338,7 +338,7 @@ export function ScaleTrainerScreen() {
                 setMicOn(false)
                 finishSession()
               }}
-              className="px-6 py-3 rounded-full border border-border text-text-muted"
+              className="btn-secondary"
             >
               End Session
             </button>

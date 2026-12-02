@@ -105,4 +105,6 @@ export interface AppSettings {
   baseOctave: number
   onboardingComplete: boolean
   voiceNavigationEnabled?: boolean
+  /** How this bansuri produces komal/teevra swaras — affects technique guidance. */
+  fingeringStyle?: 'half-hole' | 'keyed' | 'unknown'
 }

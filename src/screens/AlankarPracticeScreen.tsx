@@ -165,7 +165,7 @@ export function AlankarPracticeScreen() {
               <button
                 type="button"
                 onClick={finishSession}
-                className="px-6 py-3 rounded-full border border-border text-text-muted hover:text-text"
+                className="btn-secondary"
               >
                 End Early
               </button>
@@ -198,12 +198,12 @@ export function AlankarPracticeScreen() {
               <button
                 type="button"
                 onClick={() => toggleCategory(cat.id)}
-                className="w-full flex items-center gap-3 py-3 px-4 rounded-xl bg-surface-raised border border-border hover:border-accent/40 transition-all text-left group"
+                className="group flex w-full items-center gap-4 rounded-2xl border border-border bg-surface-raised/70 px-5 py-4 text-left transition-all duration-200 hover:border-accent/35 hover:bg-surface-overlay"
               >
                 <span className="text-xl">{cat.icon}</span>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2">
-                    <h2 className="text-sm font-medium text-text group-hover:text-accent transition-colors">
+                    <h2 className="font-display text-lg font-semibold text-text group-hover:text-accent transition-colors">
                       {cat.name}
                     </h2>
                     <span className="text-xs text-text-muted bg-surface-overlay px-2 py-0.5 rounded-full">
@@ -234,12 +234,12 @@ export function AlankarPracticeScreen() {
                         key={alankar.id}
                         type="button"
                         onClick={() => startAlankar(alankar)}
-                        className="py-4 px-5 rounded-xl bg-surface-raised border border-border hover:border-accent transition-all text-left"
+                        className="rounded-2xl border border-border bg-surface-raised/70 py-4 px-5 text-left transition-all duration-200 hover:border-accent/35 hover:bg-surface-overlay hover:-translate-y-0.5"
                       >
                         <div className="flex items-start justify-between gap-2">
                           <div className="flex-1 min-w-0">
                             <div className="flex items-center gap-2 flex-wrap">
-                              <span className="font-medium text-text">{alankar.name}</span>
+                              <span className="font-display text-base font-semibold text-text">{alankar.name}</span>
                               <span
                                 className={`text-[10px] font-semibold px-2 py-0.5 rounded-md border ${DIFFICULTY_COLORS[alankar.difficulty]}`}
                               >

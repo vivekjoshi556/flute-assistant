@@ -61,8 +61,8 @@ export function DetectionPanel({
   ]
 
   return (
-    <div className="bg-surface-raised border border-border rounded-xl p-4">
-      <h3 className="text-sm font-medium text-text-muted mb-3 uppercase tracking-wider">
+    <div className="surface-card p-5">
+      <h3 className="label-caps mb-4">
         Detection Panel
       </h3>
       <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
@@ -74,7 +74,7 @@ export function DetectionPanel({
                 'highlight' in row && row.highlight
                   ? row.highlight
                   : row.label === 'Expected Freq' && expectedFrequency
-                    ? 'text-slate-400'
+                    ? 'text-text-muted'
                     : row.label === 'Your Frequency' && reading.frequency > 0
                       ? 'text-accent'
                       : 'text-text'

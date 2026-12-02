@@ -47,10 +47,10 @@ export function NoteReferenceScreen() {
             key={opt.value}
             type="button"
             onClick={() => selectRegister(opt.octave)}
-            className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${
+            className={`px-5 py-2.5 rounded-full text-sm font-medium transition-all duration-200 ${
               baseOctave === opt.octave
-                ? 'bg-accent/20 text-accent border border-accent/40'
-                : 'bg-surface-raised border border-border text-text-muted hover:text-text'
+                ? 'bg-accent/15 text-accent border border-accent/40'
+                : 'bg-surface-raised/60 border border-border-strong text-text-muted hover:text-text hover:border-accent/30'
             }`}
           >
             {opt.label}
@@ -67,10 +67,10 @@ export function NoteReferenceScreen() {
               setSelected(note)
               setSelectedOctave(baseOctave)
             }}
-            className={`py-3 rounded-xl font-bold transition-all ${
+            className={`font-display py-3.5 rounded-2xl text-lg font-semibold transition-all duration-200 ${
               selected === note && selectedOctave === baseOctave
-                ? 'bg-accent/20 text-accent border border-accent/40'
-                : 'bg-surface-raised border border-border text-text-muted hover:text-text'
+                ? 'bg-accent/15 text-accent border border-accent/40 shadow-[0_0_14px_rgba(212,175,55,0.15)]'
+                : 'bg-surface-raised/60 border border-border-strong text-text-muted hover:text-text hover:border-accent/30'
             }`}
           >
             {swarName(note)}
@@ -82,35 +82,35 @@ export function NoteReferenceScreen() {
             setSelected('SA')
             setSelectedOctave(baseOctave + 1)
           }}
-          className={`py-3 rounded-xl font-bold transition-all ${
+          className={`font-display py-3.5 rounded-2xl text-lg font-semibold transition-all duration-200 ${
             selected === 'SA' && selectedOctave === baseOctave + 1
-              ? 'bg-accent/20 text-accent border border-accent/40'
-              : 'bg-surface-raised border border-border text-text-muted hover:text-text'
+              ? 'bg-accent/15 text-accent border border-accent/40 shadow-[0_0_14px_rgba(212,175,55,0.15)]'
+              : 'bg-surface-raised/60 border border-border-strong text-text-muted hover:text-text hover:border-accent/30'
           }`}
         >
           {'S\u0307a'}
         </button>
       </div>
 
-      <div className="text-center space-y-6 bg-surface-raised border border-border rounded-2xl p-8">
+      <div className="text-center space-y-8 surface-card p-10 sm:p-12">
         <div>
-          <p className="text-sm text-text-muted">Note</p>
-          <p className="text-6xl font-bold mt-1">{displayLabel}</p>
-          <p className="text-xs text-text-muted mt-1">
+          <p className="label-caps mb-3">Note</p>
+          <p className="font-display text-8xl font-semibold text-text tracking-wide">{displayLabel}</p>
+          <p className="text-xs text-text-muted mt-2">
             {registerOptions.find((r) => r.octave === selectedOctave)?.label ?? 'Middle'} register
             {selectedOctave === baseOctave + 1 ? ' (upper)' : ''}
           </p>
         </div>
         <div>
-          <p className="text-sm text-text-muted">Frequency</p>
-          <p className="text-xl font-mono mt-1">{formatFrequency(frequency)}</p>
+          <p className="label-caps mb-2">Frequency</p>
+          <p className="font-mono text-2xl text-accent">{formatFrequency(frequency)}</p>
         </div>
         <button
           type="button"
           onClick={() => play(selected, 2, selectedOctave)}
-          className="px-8 py-4 rounded-full bg-accent/20 text-accent border border-accent/40 hover:bg-accent/30 text-lg font-medium transition-all"
+          className="btn-primary px-10 py-4 text-lg"
         >
-          ▶ Play Reference
+          <span>▶</span> Play Reference
         </button>
       </div>
 

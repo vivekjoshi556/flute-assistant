@@ -54,9 +54,9 @@ export function LessonExercisesScreen() {
                     key={ex.id}
                     type="button"
                     onClick={() => navigate(`/learn/exercises/${ex.id}`)}
-                    className="group flex w-full items-center gap-4 rounded-xl border border-border bg-surface-raised p-4 text-left transition-all hover:border-accent/40 hover:bg-surface-overlay"
+                    className="group flex w-full items-center gap-4 rounded-2xl border border-border bg-surface-raised/70 p-5 text-left transition-all duration-200 hover:border-accent/35 hover:bg-surface-overlay hover:-translate-y-0.5"
                   >
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent/10 text-lg">
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-accent/20 bg-accent/[0.08] text-lg">
                       🪈
                     </div>
                     <div className="min-w-0 flex-1">

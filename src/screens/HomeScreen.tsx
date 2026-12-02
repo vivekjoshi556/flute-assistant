@@ -32,7 +32,7 @@ const TOOL_ITEMS: NavItem[] = [
 function getGreeting(): string {
   const hour = new Date().getHours()
   if (hour < 5) return 'Late night riyaz'
-  if (hour < 12) return 'Suprabhat 🙏'
+  if (hour < 12) return 'Suprabhat'
   if (hour < 17) return 'Afternoon practice'
   if (hour < 21) return 'Evening riyaz'
   return 'Night practice'
@@ -62,72 +62,88 @@ export function HomeScreen() {
   const isActive = (hint?: string) => hint && voiceNav.activeKey === hint
 
   return (
-    <div className="min-h-dvh bg-surface">
-      <div className="mx-auto flex min-h-dvh w-full max-w-5xl flex-col px-6 py-8">
+    <div className="min-h-dvh">
+      <div className="mx-auto flex min-h-dvh w-full max-w-6xl flex-col px-4 py-8 sm:px-6 sm:py-10">
 
         {/* Hero Header */}
-        <header className="mb-8">
-          <div className="flex flex-wrap items-start justify-between gap-4 mb-6">
+        <header className="animate-rise-in mb-10">
+          <div className="flex flex-wrap items-end justify-between gap-6">
             <div>
-              <p className="text-xs uppercase tracking-widest text-text-muted mb-1">{greeting}</p>
-              <h1 className="text-3xl font-bold tracking-tight text-text">
-                Bansuri Practice
+              <p className="label-caps mb-3 flex items-center gap-3">
+                <span className="inline-block h-px w-8 bg-accent/60" />
+                {greeting} · {new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })}
+              </p>
+              <h1 className="font-display text-5xl font-semibold leading-[1.05] tracking-wide text-text sm:text-6xl">
+                Bansuri <span className="italic text-accent">Riyaz</span>
               </h1>
-              <p className="mt-1.5 text-sm text-text-muted">
+              <p className="mt-3 text-sm text-text-muted">
                 {settings.fluteKey} · {bansuriLabel}
                 {' · '}
-                <Link to="/onboarding" className="text-accent hover:underline">Change flute</Link>
+                <Link to="/onboarding" className="text-accent/90 hover:text-accent hover:underline underline-offset-4 transition-colors">
+                  Change flute
+                </Link>
               </p>
             </div>
 
             {/* Stats */}
-            <div className="flex gap-5">
+            <div className="flex gap-8 sm:gap-10">
               <StatBlock label="Streak" value={`${stats.practiceStreak}d`} />
-              <StatBlock label="Total" value={formatDuration(stats.totalPracticeTime)} />
+              <StatBlock label="Total time" value={formatDuration(stats.totalPracticeTime)} />
               {stats.lastSessionDuration > 0 && (
-                <StatBlock label="Last" value={formatDuration(stats.lastSessionDuration)} />
+                <StatBlock label="Last session" value={formatDuration(stats.lastSessionDuration)} />
               )}
             </div>
           </div>
-
-          {/* Divider */}
-          <div className="h-px bg-gradient-to-r from-transparent via-border/80 to-transparent" />
         </header>
 
         {voiceNav.error && settings.voiceNavigationEnabled && (
-          <p className="mb-4 text-xs text-danger">🎙️ {voiceNav.error}</p>
+          <p className="mb-6 text-xs text-danger">🎙️ {voiceNav.error}</p>
         )}
 
         {/* Main Content — practice sections left, today's plan on the side */}
         <div className="flex-1">
-          <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
+          <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_340px]">
 
-            <div className="order-2 lg:order-1 space-y-8">
+            <div className="order-2 lg:order-1 space-y-12">
 
-              {/* Learn — full width, two cards side by side */}
-              <section>
+              {/* Learn — full width */}
+              <section className="animate-fade-up" style={{ animationDelay: '80ms' }}>
                 <SectionLabel>Learn</SectionLabel>
-                <div className="grid sm:grid-cols-2 gap-3">
+                <div className="grid sm:grid-cols-2 gap-4 mb-4">
+                  <HubCard
+                    to="/curriculum"
+                    title="Learning Path"
+                    subtitle="Multi-year curriculum & mastery tracking"
+                    icon="🗺️"
+                    highlight
+                  />
                   <HubCard
                     to="/learn"
                     title="Theory Lessons"
                     subtitle="Swar, thaats, raag & more"
                     icon="📚"
                   />
+                </div>
+                <div className="grid sm:grid-cols-2 gap-4">
                   <HubCard
                     to="/learn/exercises"
                     title="Lesson Exercises"
                     subtitle={`${LESSON_EXERCISES.length} playable exercises`}
                     icon="🪈"
-                    highlight
+                  />
+                  <HubCard
+                    to="/course"
+                    title="Practice Course"
+                    subtitle="Daily warm-ups & staged steps"
+                    icon="☀️"
                   />
                 </div>
               </section>
 
               {/* Practice */}
-              <section>
+              <section className="animate-fade-up" style={{ animationDelay: '160ms' }}>
                 <SectionLabel>Practice</SectionLabel>
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
                   {PRACTICE_ITEMS.map((item) => (
                     <PracticeCard
                       key={item.to}
@@ -140,9 +156,9 @@ export function HomeScreen() {
               </section>
 
               {/* Tools + Voice Nav hint */}
-              <section>
+              <section className="animate-fade-up" style={{ animationDelay: '240ms' }}>
                 <SectionLabel>Tools</SectionLabel>
-                <div className="grid grid-cols-2 gap-3 mb-4">
+                <div className="grid grid-cols-2 gap-4 mb-5">
                   {TOOL_ITEMS.map((item) => (
                     <PracticeCard
                       key={item.to}
@@ -152,15 +168,15 @@ export function HomeScreen() {
                     />
                   ))}
                 </div>
-                <p className="text-xs leading-relaxed text-text-muted">
-                  🎙️ Enable Bansuri Navigation (top-right mic button) to jump to any section hands-free while playing.
+                <p className="text-xs leading-relaxed text-text-faint">
+                  🎙️ Enable voice navigation (mic button, top right on inner pages) to jump hands-free while playing.
                 </p>
               </section>
             </div>
 
             {/* Today's plan — sidebar on desktop, on top on mobile */}
             <aside className="order-1 lg:order-2">
-              <div className="lg:sticky lg:top-6 space-y-4">
+              <div className="lg:sticky lg:top-8 space-y-4">
                 <TodayCard />
               </div>
             </aside>
@@ -185,61 +201,63 @@ function TodayCard() {
   }
 
   return (
-    <section className="rounded-2xl border border-accent/25 bg-accent/5 p-5">
-      <div className="flex items-center justify-between mb-3">
-        <h2 className="text-[11px] font-semibold uppercase tracking-widest text-accent">
-          Today's Practice
-        </h2>
-        <Link to="/course" className="text-xs text-accent hover:underline">
-          Course →
-        </Link>
-      </div>
+    <section className="animate-rise-in relative overflow-hidden rounded-2xl border border-accent/25 bg-gradient-to-b from-accent/[0.08] to-surface-raised/40 p-6">
+      {/* decorative corner glow */}
+      <div className="pointer-events-none absolute -top-16 -right-16 h-40 w-40 rounded-full bg-accent/10 blur-3xl" />
 
-      {/* Rotating warm-up alankar */}
-      <div className="flex items-center gap-3 pb-3 mb-3 border-b border-accent/15">
-        <span className="text-lg">🔥</span>
-        <p className="flex-1 min-w-0 text-sm text-text truncate">
-          <span className="text-text-muted">Warm-up:</span> {warmup.label}
-          {course.warmupStreak > 0 && (
-            <span className="text-text-muted"> · {course.warmupStreak}d streak</span>
-          )}
-        </p>
-        <button
-          onClick={() => navigate(`/practice/alankar/${warmup.id}`, { state: { from: '/' } })}
-          className="shrink-0 rounded-lg border border-accent/30 bg-accent/10 px-3 py-1.5 text-xs font-medium text-accent hover:bg-accent/20 transition-colors"
-        >
-          Alankar
-        </button>
-      </div>
+      <div className="relative">
+        <div className="flex items-center justify-between mb-4">
+          <h2 className="label-caps text-accent!">Today's Practice</h2>
+          <Link to="/course" className="text-xs text-accent/80 hover:text-accent transition-colors">
+            Course →
+          </Link>
+        </div>
 
-      {/* Daily warm-up exercises */}
-      <p className="text-[10px] font-semibold uppercase tracking-widest text-text-muted mb-2">
-        Daily warm-ups
-      </p>
-      <div className="space-y-1.5">
-        {DAILY_STEPS.map((step) => {
-          const status = course.statusFor(step)
-          return (
-            <div
-              key={step.id}
-              className="flex items-center gap-2.5 rounded-lg px-2 py-1.5 hover:bg-accent/5 transition-colors"
-            >
-              <span className="text-base shrink-0">{step.icon}</span>
-              <div className="flex-1 min-w-0">
-                <p className="text-sm text-text truncate leading-tight">{step.title}</p>
-                {status.streak > 0 && (
-                  <p className="text-[10px] text-text-muted">{status.streak}d streak</p>
-                )}
-              </div>
-              <button
-                onClick={() => goToStep(step)}
-                className="shrink-0 rounded-md bg-accent/15 border border-accent/30 px-2.5 py-1 text-[11px] font-semibold text-accent hover:bg-accent/25 transition-colors"
+        {/* Rotating warm-up alankar */}
+        <div className="flex items-center gap-3 pb-4 mb-4 border-b border-accent/15">
+          <span className="text-xl">🔥</span>
+          <p className="flex-1 min-w-0 text-sm text-text truncate">
+            <span className="text-text-muted">Warm-up:</span> {warmup.label}
+            {course.warmupStreak > 0 && (
+              <span className="text-text-muted"> · {course.warmupStreak}d streak</span>
+            )}
+          </p>
+          <button
+            onClick={() => navigate(`/practice/alankar/${warmup.id}`, { state: { from: '/' } })}
+            className="shrink-0 rounded-lg border border-accent/30 bg-accent/10 px-3 py-1.5 text-xs font-semibold text-accent hover:bg-accent/20 transition-colors"
+          >
+            Alankar
+          </button>
+        </div>
+
+        {/* Daily warm-up exercises */}
+        <p className="label-caps text-[9px]! mb-3">Daily warm-ups</p>
+        <div className="space-y-1">
+          {DAILY_STEPS.map((step, i) => {
+            const status = course.statusFor(step)
+            return (
+              <div
+                key={step.id}
+                className="group flex items-center gap-3 rounded-lg px-2.5 py-2 transition-colors hover:bg-accent/[0.06]"
+                style={{ animationDelay: `${i * 60}ms` }}
               >
-                Play
-              </button>
-            </div>
-          )
-        })}
+                <span className="text-base shrink-0">{step.icon}</span>
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm text-text truncate leading-tight">{step.title}</p>
+                  {status.streak > 0 && (
+                    <p className="text-[10px] text-text-faint">{status.streak}d streak</p>
+                  )}
+                </div>
+                <button
+                  onClick={() => goToStep(step)}
+                  className="shrink-0 rounded-md border border-accent/25 bg-accent/10 px-2.5 py-1 text-[11px] font-semibold text-accent opacity-80 transition-all hover:bg-accent/25 hover:opacity-100"
+                >
+                  Play
+                </button>
+              </div>
+            )
+          })}
+        </div>
       </div>
     </section>
   )
@@ -247,17 +265,18 @@ function TodayCard() {
 
 function SectionLabel({ children }: { children: React.ReactNode }) {
   return (
-    <h2 className="mb-3 text-[11px] font-semibold uppercase tracking-widest text-text-muted">
-      {children}
-    </h2>
+    <div className="mb-4 flex items-center gap-3">
+      <h2 className="label-caps">{children}</h2>
+      <span className="h-px flex-1 bg-gradient-to-r from-border-strong/60 to-transparent" />
+    </div>
   )
 }
 
 function StatBlock({ label, value }: { label: string; value: string }) {
   return (
     <div className="text-right">
-      <p className="text-lg font-bold text-accent leading-none">{value}</p>
-      <p className="text-[10px] uppercase tracking-wider text-text-muted mt-0.5">{label}</p>
+      <p className="font-display text-2xl font-semibold text-accent leading-none">{value}</p>
+      <p className="label-caps mt-1.5 text-[9px]!">{label}</p>
     </div>
   )
 }
@@ -278,17 +297,27 @@ function HubCard({
   return (
     <Link
       to={to}
-      className={`group flex items-center gap-4 rounded-xl border p-4 transition-all hover:border-accent/50 hover:bg-surface-raised ${
+      className={`group relative flex items-center gap-4 overflow-hidden rounded-2xl border p-5 transition-all duration-300 ${
         highlight
-          ? 'border-accent/25 bg-accent/5'
-          : 'border-border bg-surface-raised/70'
+          ? 'border-accent/30 bg-gradient-to-br from-accent/[0.09] to-surface-raised/60 hover:border-accent/50'
+          : 'border-border bg-surface-raised/60 hover:border-accent/35 hover:bg-surface-overlay hover:-translate-y-0.5'
       }`}
     >
-      <span className="text-3xl shrink-0">{icon}</span>
+      <span
+        className={`pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-accent/60 to-transparent transition-opacity duration-300 ${
+          highlight ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'
+        }`}
+      />
+      <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-border/60 bg-surface/60 text-2xl transition-transform duration-300 group-hover:scale-105">
+        {icon}
+      </span>
       <div className="min-w-0">
-        <p className="font-semibold text-text group-hover:text-accent transition-colors">{title}</p>
-        <p className="truncate text-xs text-text-muted mt-0.5">{subtitle}</p>
+        <p className="font-display text-lg font-semibold text-text group-hover:text-accent transition-colors">{title}</p>
+        <p className="mt-0.5 truncate text-xs text-text-muted">{subtitle}</p>
       </div>
+      <span className="ml-auto text-text-faint transition-all duration-300 group-hover:translate-x-1 group-hover:text-accent">
+        →
+      </span>
     </Link>
   )
 }
@@ -305,20 +334,27 @@ function PracticeCard({
   return (
     <Link
       to={item.to}
-      className={`relative flex flex-col rounded-xl border p-4 transition-all overflow-hidden ${
+      className={`group relative flex flex-col rounded-2xl border p-5 transition-all duration-300 overflow-hidden ${
         isActive
-          ? 'border-accent/60 bg-accent/8 shadow-[0_0_16px_rgba(196,160,56,0.12)]'
-          : 'border-border/70 bg-surface-raised/60 hover:border-accent/40 hover:bg-surface-overlay'
+          ? 'border-accent/50 bg-accent/[0.07] shadow-[0_0_20px_rgba(212,175,55,0.12)]'
+          : 'border-border/80 bg-surface-raised/60 hover:border-accent/35 hover:bg-surface-overlay hover:-translate-y-1 hover:shadow-[0_12px_32px_rgba(0,0,0,0.4)]'
       }`}
     >
-      <span className="text-2xl mb-2">{item.icon}</span>
+      <span
+        className={`pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-accent/50 to-transparent transition-opacity duration-300 ${
+          isActive ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'
+        }`}
+      />
+      <div className="mb-3 flex items-start justify-between">
+        <span className="text-2xl">{item.icon}</span>
+        {item.noteHint && (
+          <span className="rounded border border-accent/20 bg-accent/[0.08] px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider text-accent/80">
+            {item.noteHint}
+          </span>
+        )}
+      </div>
       <p className="text-sm font-semibold leading-snug text-text">{item.title}</p>
-      <p className="mt-1 text-[11px] leading-relaxed text-text-muted line-clamp-2">{item.desc}</p>
-      {item.noteHint && (
-        <span className="mt-2 font-mono text-[9px] font-bold uppercase tracking-wider text-accent/70">
-          {item.noteHint}
-        </span>
-      )}
+      <p className="mt-1.5 text-[11px] leading-relaxed text-text-muted line-clamp-2">{item.desc}</p>
       {isActive && progress > 0 && (
         <div
           className="absolute bottom-0 left-0 h-0.5 bg-accent transition-all"

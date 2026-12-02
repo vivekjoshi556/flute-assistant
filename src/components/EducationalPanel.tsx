@@ -32,11 +32,11 @@ export function EducationalPanel() {
   const [expanded, setExpanded] = useState<number | null>(null)
 
   return (
-    <div className="border border-border rounded-xl overflow-hidden">
+    <div className="surface-card overflow-hidden">
       <button
         type="button"
         onClick={() => setOpen(!open)}
-        className="w-full flex items-center justify-between px-4 py-3 bg-surface-raised text-sm text-text-muted hover:text-text transition-colors"
+        className="flex w-full items-center justify-between px-5 py-3.5 text-sm text-text-muted transition-colors hover:bg-surface-overlay hover:text-text"
       >
         <span>Learn the Basics</span>
         <span className="text-lg">{open ? '−' : '+'}</span>
@@ -48,7 +48,7 @@ export function EducationalPanel() {
               <button
                 type="button"
                 onClick={() => setExpanded(expanded === i ? null : i)}
-                className="w-full text-left px-4 py-3 text-sm font-medium hover:bg-surface-overlay transition-colors"
+                className="w-full px-5 py-3 text-left text-sm font-medium transition-colors hover:bg-surface-overlay"
               >
                 {item.title}
               </button>

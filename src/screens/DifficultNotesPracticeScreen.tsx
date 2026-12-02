@@ -254,7 +254,7 @@ export function DifficultNotesPracticeScreen() {
       <Layout title="Difficult Notes" backTo="/">
         <div className="max-w-lg mx-auto space-y-6 pb-16">
           <div className="text-center space-y-2">
-            <h1 className="text-3xl font-bold text-text">Weak Spots Training</h1>
+            <h1 className="font-display text-4xl font-semibold text-text">Weak Spots Training</h1>
             <p className="text-sm text-text-muted leading-relaxed">
               Improve your stability and transitions on the notes you struggle with most. We've analyzed your last 10 practice sessions to curate a custom 2-3 minute training sequence.
             </p>
@@ -266,8 +266,8 @@ export function DifficultNotesPracticeScreen() {
             </p>
           )}
 
-          <div className="bg-surface-overlay/30 border border-border/40 rounded-2xl p-6">
-            <h2 className="text-xs font-semibold text-text-muted uppercase tracking-wider text-center mb-4">
+          <div className="surface-card p-6">
+            <h2 className="label-caps text-center mb-5">
               Your 3 Target Notes
             </h2>
             <div className="grid grid-cols-3 gap-4">
@@ -282,7 +282,7 @@ export function DifficultNotesPracticeScreen() {
                     key={`${note}-${variant}`}
                     className="bg-surface-raised border border-border rounded-xl p-4 text-center flex flex-col items-center justify-between shadow-sm group hover:border-accent/40 transition-all"
                   >
-                    <div className="text-2xl font-bold text-accent w-12 h-12 rounded-full bg-accent/10 flex items-center justify-center border border-accent/20 mb-2">
+                    <div className="font-display text-3xl font-semibold text-accent w-14 h-14 rounded-full bg-accent/10 flex items-center justify-center border border-accent/25 mb-3">
                       {displayNote}
                     </div>
                     <div>
@@ -318,7 +318,7 @@ export function DifficultNotesPracticeScreen() {
               onClick={handleStart}
               className={`relative w-full max-w-xs py-4 px-6 rounded-full font-semibold transition-all text-center shadow-lg cursor-pointer text-base hover:scale-[1.02] active:scale-[0.98] overflow-hidden ${
                 isActive
-                  ? 'bg-accent/90 text-surface border-2 border-accent shadow-[0_0_12px_rgba(196,160,56,0.3)]'
+                  ? 'bg-accent/90 text-surface border-2 border-accent shadow-[0_0_12px_rgba(212,175,55,0.3)]'
                   : 'bg-accent text-surface hover:bg-accent/90 hover:shadow-accent/20'
               }`}
             >
@@ -365,7 +365,7 @@ export function DifficultNotesPracticeScreen() {
             <button
               type="button"
               onClick={finishSession}
-              className="px-6 py-3 rounded-full border border-border text-text-muted hover:text-text hover:bg-surface-overlay transition-colors"
+              className="btn-secondary"
             >
               End Early
             </button>

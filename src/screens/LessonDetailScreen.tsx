@@ -71,7 +71,7 @@ export function LessonDetailScreen() {
           <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-surface-raised border border-border text-3xl">
             {lesson.icon}
           </div>
-          <h1 className="text-3xl font-bold text-text">{lesson.title}</h1>
+          <h1 className="font-display text-4xl font-semibold text-text">{lesson.title}</h1>
           <div className="flex items-center justify-center gap-4 text-sm text-text-muted">
             <span>Module {lesson.moduleOrder} • Lesson {lesson.order}</span>
             <span>⏱️ {lesson.estimatedMinutes} min read</span>
@@ -83,7 +83,7 @@ export function LessonDetailScreen() {
         <div className="space-y-10">
           {lesson.sections.map((sec, idx) => (
             <section key={idx} className="space-y-4">
-              {sec.title && <h2 className="text-xl font-bold text-text">{sec.title}</h2>}
+              {sec.title && <h2 className="font-display text-2xl font-semibold text-text">{sec.title}</h2>}
               
               {/* Text content rendered carefully (simple markdown-like replacement) */}
               <div 
@@ -102,7 +102,7 @@ export function LessonDetailScreen() {
                     <button
                       key={i}
                       onClick={() => playNote(n)}
-                      className="px-3 py-2 bg-surface-raised border border-border rounded-lg text-sm font-medium hover:border-accent hover:text-accent transition-colors"
+                      className="rounded-lg border border-border-strong bg-surface-raised/70 px-3.5 py-2 font-mono text-sm text-text transition-all hover:border-accent/50 hover:text-accent"
                       title="Click to hear"
                     >
                       {n}
@@ -136,8 +136,8 @@ export function LessonDetailScreen() {
 
         {/* Practice Exercises */}
         {exercises.length > 0 && (
-          <div className="rounded-xl border border-accent/20 bg-accent/5 p-6">
-            <h2 className="mb-1 flex items-center gap-2 text-lg font-bold text-text">
+          <div className="rounded-2xl border border-accent/25 bg-gradient-to-br from-accent/[0.07] to-transparent p-6">
+            <h2 className="mb-1 flex items-center gap-2 font-display text-xl font-semibold text-text">
               <span>🪈</span> Practice Exercises
             </h2>
             <p className="mb-4 text-sm text-text-muted">
@@ -149,7 +149,7 @@ export function LessonDetailScreen() {
                   key={ex.id}
                   to={`/learn/exercises/${ex.id}`}
                   state={{ from: `/learn/${lesson.id}` }}
-                  className="flex items-center justify-between rounded-lg border border-border bg-surface-raised px-4 py-3 transition-all hover:border-accent/40 hover:bg-surface-overlay group"
+                  className="flex items-center justify-between rounded-xl border border-border bg-surface-raised/70 px-5 py-3.5 transition-all hover:border-accent/35 hover:bg-surface-overlay group"
                 >
                   <div>
                     <p className="font-medium text-text group-hover:text-accent transition-colors">
@@ -165,7 +165,7 @@ export function LessonDetailScreen() {
             </div>
             <Link
               to="/learn/exercises"
-              className="mt-4 inline-block text-sm text-accent hover:underline"
+              className="mt-4 inline-block text-sm font-medium text-accent hover:text-accent-soft underline underline-offset-4 transition-colors"
             >
               View all lesson exercises
             </Link>
@@ -174,8 +174,8 @@ export function LessonDetailScreen() {
 
         {/* Key Terms */}
         {lesson.keyTerms && lesson.keyTerms.length > 0 && (
-          <div className="bg-surface-raised border border-border rounded-xl p-6 mt-12">
-            <h2 className="text-lg font-bold text-text mb-4 flex items-center gap-2">
+          <div className="surface-card p-6 mt-12">
+            <h2 className="font-display text-xl font-semibold text-text mb-4 flex items-center gap-2">
               <span>📖</span> Key Terms
             </h2>
             <dl className="space-y-4">
@@ -192,13 +192,13 @@ export function LessonDetailScreen() {
         {/* Quiz */}
         {lesson.quiz && lesson.quiz.length > 0 && (
           <div className="border-t border-border pt-12 mt-12 space-y-8">
-            <h2 className="text-2xl font-bold text-text text-center">Knowledge Check</h2>
+            <h2 className="font-display text-3xl font-semibold text-text text-center">Knowledge Check</h2>
             <div className="space-y-8">
               {lesson.quiz.map((q, qIndex) => {
                 const isCorrect = selectedAnswers[qIndex] === q.correctIndex
                 
                 return (
-                  <div key={qIndex} className="bg-surface-raised border border-border rounded-xl p-6">
+                  <div key={qIndex} className="surface-card p-6">
                     <p className="font-medium text-text mb-4">
                       {qIndex + 1}. {q.question}
                     </p>
@@ -256,14 +256,14 @@ export function LessonDetailScreen() {
               <button
                 onClick={submitQuiz}
                 disabled={Object.keys(selectedAnswers).length < lesson.quiz.length}
-                className="w-full py-4 rounded-xl bg-accent text-surface-raised font-bold text-lg disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+                className="btn-primary w-full py-4! text-lg disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 Submit Answers
               </button>
             )}
             
             {quizSubmitted && (
-              <div className="text-center p-6 bg-surface-raised border border-border rounded-xl">
+              <div className="text-center surface-card p-8">
                 <h3 className="text-xl font-bold text-text mb-2">Lesson Completed! 🎉</h3>
                 <p className="text-text-muted mb-6">
                   You scored {Object.values(selectedAnswers).reduce((score, ans, i) => ans === lesson.quiz[i].correctIndex ? score + 1 : score, 0)} out of {lesson.quiz.length}.
@@ -272,7 +272,7 @@ export function LessonDetailScreen() {
                   <Link
                     to={`/learn/exercises/${exercises[0].id}`}
                     state={{ from: `/learn/${lesson.id}` }}
-                    className="inline-block rounded-full bg-accent px-6 py-3 font-bold text-surface-raised transition-all hover:brightness-110"
+                    className="btn-primary"
                   >
                     Start Practice Exercise
                   </Link>
@@ -290,7 +290,7 @@ export function LessonDetailScreen() {
                 setQuizSubmitted(false); setSelectedAnswers({}); window.scrollTo(0, 0);
                 navigate(`/learn/${prevLesson.id}`)
               }}
-              className="px-4 py-2 border border-border rounded-lg text-text-muted hover:text-text hover:bg-surface-raised transition-colors text-sm"
+              className="btn-secondary px-4! py-2! text-sm"
             >
               ← Previous: {prevLesson.title}
             </button>
@@ -302,14 +302,14 @@ export function LessonDetailScreen() {
                 setQuizSubmitted(false); setSelectedAnswers({}); window.scrollTo(0, 0);
                 navigate(`/learn/${nextLesson.id}`)
               }}
-              className="px-4 py-2 border border-border rounded-lg text-text-muted hover:text-text hover:bg-surface-raised transition-colors text-sm"
+              className="btn-secondary px-4! py-2! text-sm"
             >
               Next: {nextLesson.title} →
             </button>
           ) : (
             <button
               onClick={() => navigate('/learn')}
-              className="px-4 py-2 border border-border rounded-lg text-accent hover:bg-accent/10 transition-colors text-sm"
+              className="btn-secondary px-4! py-2! text-sm text-accent! hover:bg-accent/10"
             >
               Back to Modules
             </button>

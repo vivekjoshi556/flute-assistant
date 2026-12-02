@@ -112,7 +112,7 @@ export function LessonExerciseDetailScreen() {
         <div className="flex flex-wrap items-center gap-3 text-sm">
           <Link
             to={`/learn/${lesson.id}`}
-            className="rounded-full border border-border bg-surface-raised px-3 py-1 text-text-muted transition-colors hover:border-accent/40 hover:text-accent"
+            className="rounded-full border border-border-strong bg-surface-raised/70 px-3.5 py-1.5 text-xs text-text-muted transition-colors hover:border-accent/40 hover:text-accent"
           >
             ← {lesson.title}
           </Link>
@@ -149,7 +149,7 @@ export function LessonExerciseDetailScreen() {
               <button
                 type="button"
                 onClick={() => navigate(returnTo)}
-                className="rounded-full border border-border px-6 py-2.5 text-sm text-text-muted transition-colors hover:text-text"
+                className="btn-secondary px-6! py-2.5! text-sm"
               >
                 Stop Exercise
               </button>
@@ -175,7 +175,7 @@ function LongToneProgressCard({
   const next = nextLongToneLevel(effectiveTarget)
   const pct = Math.min(100, (progress.daysAtLevel / LONG_TONE_DAYS_REQUIRED) * 100)
   return (
-    <div className="rounded-xl border border-accent/25 bg-accent/5 px-4 py-3">
+    <div className="rounded-2xl border border-accent/25 bg-gradient-to-r from-accent/[0.07] to-transparent px-5 py-4">
       <div className="flex items-center justify-between gap-3">
         <p className="text-sm font-semibold text-text">
           🎯 Hold goal: <span className="text-accent">{effectiveTarget}s</span> per note
@@ -185,9 +185,9 @@ function LongToneProgressCard({
           {next ? ` · next ${next}s` : ' · max level'}
         </p>
       </div>
-      <div className="mt-2 h-1.5 rounded-full bg-surface-overlay overflow-hidden">
+      <div className="mt-2.5 h-1.5 rounded-full bg-surface-overlay overflow-hidden ring-1 ring-inset ring-border/50">
         <div
-          className="h-full rounded-full bg-accent transition-all"
+          className="h-full rounded-full bg-gradient-to-r from-accent-dim to-accent transition-all"
           style={{ width: `${pct}%` }}
         />
       </div>

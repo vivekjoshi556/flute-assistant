@@ -151,14 +151,14 @@ export function SessionSummaryScreen() {
               strokeLinecap="round"
               strokeDasharray={`${filled} ${CIRC}`}
               transform="rotate(-90 70 70)"
-              style={{ filter: 'drop-shadow(0 0 6px rgba(196,160,56,0.5))' }}
+              style={{ filter: 'drop-shadow(0 0 6px rgba(212,175,55,0.5))' }}
             />
             {/* Centre label */}
-            <text x="70" y="65" textAnchor="middle" fill="var(--color-text)" fontSize="22" fontWeight="700" fontFamily="Inter, sans-serif">
+            <text x="70" y="68" textAnchor="middle" fill="var(--color-text)" fontSize="26" fontWeight="600" fontFamily="'Cormorant Garamond', Georgia, serif">
               {avg}%
             </text>
-            <text x="70" y="82" textAnchor="middle" fill="var(--color-text-muted)" fontSize="10" fontFamily="Inter, sans-serif">
-              accuracy
+            <text x="70" y="84" textAnchor="middle" fill="var(--color-text-muted)" fontSize="10" fontFamily="'DM Sans', sans-serif" letterSpacing="1.5">
+              ACCURACY
             </text>
           </svg>
 
@@ -179,15 +179,15 @@ export function SessionSummaryScreen() {
 
         {/* ── Exercise name (sargam / alankar) ───────────────── */}
         {(activeSession.sargamName || activeSession.alankarName || activeSession.exerciseName) && (
-          <div className="bg-surface-raised border border-accent/20 rounded-2xl px-5 py-3 text-center">
-            <p className="text-[11px] font-medium tracking-widest text-text-muted uppercase mb-0.5">
+          <div className="relative overflow-hidden rounded-2xl border border-accent/25 bg-gradient-to-b from-accent/[0.08] to-transparent px-5 py-4 text-center">
+            <p className="label-caps mb-1">
               {activeSession.mode === 'alankar' ? 'Alankar' : activeSession.mode === 'exercise' ? 'Exercise' : 'Sargam'}
             </p>
-            <p className="text-base font-bold text-accent">
+            <p className="font-display text-xl font-semibold text-accent">
               {activeSession.alankarName || activeSession.sargamName || activeSession.exerciseName}
             </p>
             {(activeSession.alankarScore !== undefined || activeSession.sargamScore !== undefined || activeSession.exerciseScore !== undefined) && (
-              <p className="text-xl font-bold mt-0.5 text-text">
+              <p className="font-display text-2xl font-semibold mt-0.5 text-text">
                 {Math.round((activeSession.alankarScore ?? activeSession.sargamScore ?? activeSession.exerciseScore ?? 0))}% overall
               </p>
             )}
@@ -209,8 +209,8 @@ export function SessionSummaryScreen() {
         {(difficult.length > 0 || stable.length > 0) && (
           <div className="grid grid-cols-2 gap-3">
             {difficult.length > 0 && (
-              <div className="bg-surface-raised border border-border rounded-2xl p-4">
-                <p className="text-[10px] font-semibold tracking-widest text-text-muted uppercase mb-2">Needs work</p>
+              <div className="surface-card p-5">
+                <p className="label-caps mb-3">Needs work</p>
                 <div className="flex flex-wrap gap-1.5">
                   {difficult.map((n) => (
                     <span key={n} className="text-xs font-semibold px-2 py-0.5 rounded-full bg-danger/10 text-danger border border-danger/20">
@@ -221,8 +221,8 @@ export function SessionSummaryScreen() {
               </div>
             )}
             {stable.length > 0 && (
-              <div className="bg-surface-raised border border-border rounded-2xl p-4">
-                <p className="text-[10px] font-semibold tracking-widest text-text-muted uppercase mb-2">Strongest</p>
+              <div className="surface-card p-5">
+                <p className="label-caps mb-3">Strongest</p>
                 <div className="flex flex-wrap gap-1.5">
                   {stable.map((n) => (
                     <span key={n} className="text-xs font-semibold px-2 py-0.5 rounded-full bg-accent/10 text-accent border border-accent/20">
@@ -237,9 +237,9 @@ export function SessionSummaryScreen() {
 
         {/* ── Accuracy by note ───────────────────────────────── */}
         {Object.keys(accuracyByNote).length > 0 && (
-          <div className="bg-surface-raised border border-border rounded-2xl p-4">
+          <div className="surface-card p-5">
             <div className="flex items-center justify-between mb-4">
-              <p className="text-sm font-medium">Note Accuracy</p>
+              <p className="label-caps">Note Accuracy</p>
               <button
                 type="button"
                 onClick={() => setSortByAccuracy((s) => !s)}
@@ -273,7 +273,7 @@ export function SessionSummaryScreen() {
                           style={{
                             width: `${pct}%`,
                             background: color,
-                            boxShadow: isGood ? '0 0 6px rgba(196,160,56,0.35)' : undefined,
+                            boxShadow: isGood ? '0 0 6px rgba(212,175,55,0.35)' : undefined,
                             transition: 'width 0.4s ease-out',
                           }}
                         />
@@ -304,7 +304,7 @@ export function SessionSummaryScreen() {
             onClick={handleRepeat}
             className={`relative w-full py-3 rounded-full font-semibold transition-all overflow-hidden ${
               isReActive
-                ? 'bg-accent/90 text-surface border-2 border-accent shadow-[0_0_16px_rgba(196,160,56,0.35)] scale-[1.01]'
+                ? 'bg-accent/90 text-surface border-2 border-accent shadow-[0_0_16px_rgba(212,175,55,0.35)] scale-[1.01]'
                 : 'bg-accent text-surface hover:bg-accent/90'
             }`}
           >
@@ -328,7 +328,7 @@ export function SessionSummaryScreen() {
             onClick={handleDone}
             className={`relative w-full py-3 rounded-full font-medium transition-all overflow-hidden ${
               isSaActive
-                ? 'bg-surface-overlay text-text border-2 border-accent shadow-[0_0_12px_rgba(196,160,56,0.15)] scale-[1.01]'
+                ? 'bg-surface-overlay text-text border-2 border-accent shadow-[0_0_12px_rgba(212,175,55,0.15)] scale-[1.01]'
                 : 'bg-surface-raised border border-border text-text hover:bg-surface-overlay'
             }`}
           >

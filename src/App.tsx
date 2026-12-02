@@ -18,6 +18,10 @@ import { LessonExercisesScreen } from './screens/LessonExercisesScreen'
 import { LessonExerciseDetailScreen } from './screens/LessonExerciseDetailScreen'
 import { AlankarPracticeScreen } from './screens/AlankarPracticeScreen'
 import { CourseScreen } from './screens/CourseScreen'
+import { CurriculumScreen } from './screens/CurriculumScreen'
+import { GoalDetailScreen } from './screens/GoalDetailScreen'
+import { WeeklyPlanScreen } from './screens/WeeklyPlanScreen'
+import { AssessmentScreen } from './screens/AssessmentScreen'
 import type { PracticeSession } from './types'
 
 function OnboardingGuard({ children }: { children: React.ReactNode }) {
@@ -128,6 +132,38 @@ function AppRoutes() {
         element={
           <OnboardingGuard>
             <AlankarPracticeScreen />
+          </OnboardingGuard>
+        }
+      />
+      <Route
+        path="/curriculum"
+        element={
+          <OnboardingGuard>
+            <CurriculumScreen />
+          </OnboardingGuard>
+        }
+      />
+      <Route
+        path="/curriculum/plan"
+        element={
+          <OnboardingGuard>
+            <WeeklyPlanScreen />
+          </OnboardingGuard>
+        }
+      />
+      <Route
+        path="/assessment"
+        element={
+          <OnboardingGuard>
+            <AssessmentScreen />
+          </OnboardingGuard>
+        }
+      />
+      <Route
+        path="/curriculum/goal/:goalId"
+        element={
+          <OnboardingGuard>
+            <GoalDetailScreen />
           </OnboardingGuard>
         }
       />

@@ -7,21 +7,40 @@ export function TuningMeter({ cents, dimmed = false }: { cents: number; dimmed?:
   const position = ((clampedCents + 50) / 100) * 100
 
   const color = useMemo(() => {
-    if (dimmed) return 'bg-text-muted/20'
+    if (dimmed) return 'bg-text-faint/30'
     const abs = Math.abs(cents)
     if (abs <= 10) return 'bg-accent'
     if (abs <= 25) return 'bg-warning'
     return 'bg-danger'
   }, [cents, dimmed])
 
+  const glow = useMemo(() => {
+    if (dimmed || Math.abs(cents) > 25) return 'none'
+    const c = Math.abs(cents) <= 10 ? '212,175,55' : '208,138,62'
+    return `0 0 10px rgba(${c},0.8)`
+  }, [cents, dimmed])
+
   return (
-    <div className={`w-full max-w-md mx-auto transition-opacity ${dimmed ? 'opacity-40' : 'opacity-100'}`}>
-      <div className="relative h-2.5 rounded-full bg-surface-overlay/80">
-        <div className="absolute inset-y-0 left-1/2 w-px -translate-x-1/2 bg-text-muted/25" />
+    <div className={`w-full max-w-md mx-auto transition-opacity duration-300 ${dimmed ? 'opacity-40' : 'opacity-100'}`}>
+      <div className="relative h-2 rounded-full bg-surface-overlay/90 ring-1 ring-inset ring-border/60">
+        {/* In-tune sweet spot (±10 cents) */}
         <div
-          className={`absolute top-1/2 h-2.5 w-2.5 -translate-y-1/2 rounded-full needle-transition ${color}`}
-          style={{ left: `calc(${position}% - 5px)` }}
+          className="absolute inset-y-0 rounded-full bg-accent/15"
+          style={{ left: '40%', width: '20%' }}
         />
+        {/* Center line */}
+        <div className="absolute inset-y-0 left-1/2 w-px -translate-x-1/2 bg-text/20" />
+        {/* Needle */}
+        <div
+          className={`absolute top-1/2 h-3.5 w-1 -translate-y-1/2 rounded-full needle-transition ${color}`}
+          style={{ left: `calc(${position}% - 2px)`, boxShadow: glow }}
+        />
+      </div>
+      {/* Tick labels */}
+      <div className="relative mt-1.5 h-3 max-w-md mx-auto text-[9px] font-medium uppercase tracking-wider text-text-faint">
+        <span className="absolute left-0">−50</span>
+        <span className="absolute left-1/2 -translate-x-1/2 text-accent/70">0</span>
+        <span className="absolute right-0">+50</span>
       </div>
     </div>
   )
@@ -43,7 +62,7 @@ export function NoteDisplay({
 }) {
   const sizeClass = size === 'large' ? 'text-7xl md:text-8xl' : 'text-5xl'
   return (
-    <div className={`font-bold tracking-widest ${sizeClass} text-text`}>
+    <div className={`font-display font-semibold tracking-[0.18em] ${sizeClass} text-text`}>
       {note ?? '—'}
     </div>
   )
@@ -55,7 +74,7 @@ export function StabilityBar({ stability }: { stability: number }) {
 
   return (
     <div className="w-full max-w-xs mx-auto">
-      <div className="h-2 bg-surface-overlay rounded-full overflow-hidden">
+      <div className="h-1.5 bg-surface-overlay rounded-full overflow-hidden ring-1 ring-inset ring-border/50">
         <div
           className={`h-full rounded-full transition-all duration-300 ${color}`}
           style={{ width: `${stability}%` }}
@@ -93,12 +112,12 @@ export function PitchGraph({ history }: { history: number[] }) {
         y1={height / 2}
         x2={width}
         y2={height / 2}
-        stroke="#c4a038"
+        stroke="#d4af37"
         strokeOpacity="0.15"
         strokeWidth="1"
       />
       {path && (
-        <path d={path} fill="none" stroke="#c4a038" strokeWidth="2" opacity="0.7" />
+        <path d={path} fill="none" stroke="#d4af37" strokeWidth="2" opacity="0.7" />
       )}
     </svg>
   )
