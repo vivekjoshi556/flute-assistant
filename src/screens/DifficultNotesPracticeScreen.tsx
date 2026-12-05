@@ -357,8 +357,6 @@ export function DifficultNotesPracticeScreen() {
         targetCents={practice.targetCents}
         fluteKey={settings.fluteKey}
         baseOctave={settings.baseOctave}
-        showHints={practice.showHints}
-        hintsAvailable
         statusLabel="Weak Spots Practice"
         footer={
           <div className="flex justify-center pt-2">

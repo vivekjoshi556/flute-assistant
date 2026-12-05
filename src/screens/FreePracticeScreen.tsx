@@ -7,9 +7,7 @@ import { useBreathDetection } from '../hooks/useBreathDetection'
 import { Layout } from '../components/Layout'
 import { NoteDisplay, StabilityBar, BreathQualityIndicator } from '../components/TuningDisplay'
 import { DetectionPanel } from '../components/DetectionPanel'
-import { NoteWheel } from '../components/NoteWheel'
 import { PitchTraceChart } from '../components/PitchTraceChart'
-import { RegisterIndicator } from '../components/RegisterIndicator'
 import { BreathIndicator } from '../components/BreathIndicator'
 import { formatCents, formatFrequency } from '../music/notes'
 import { getTuningColorClass } from '../components/TuningDisplay'
@@ -118,8 +116,6 @@ export function FreePracticeScreen() {
           liveActualLabel={reading.note}
         />
 
-        <RegisterIndicator detectedOctave={reading.octave} baseOctave={settings.baseOctave} />
-
         <div className="grid grid-cols-2 gap-3 min-h-[220px]">
           {/* Pitch Stability Card */}
           <div className="flex flex-col items-center justify-between p-4 h-full bg-surface-overlay/10 backdrop-blur-md rounded-[2rem] border border-white/5 shadow-[0_8px_32px_rgba(0,0,0,0.12)]">
@@ -139,8 +135,7 @@ export function FreePracticeScreen() {
         </div>
 
         <BreathQualityIndicator reading={reading} />
-        <NoteWheel detectedNote={reading.note} />
-        <DetectionPanel reading={reading} isPlaying={reading.isPlaying} />
+        <DetectionPanel reading={reading} isPlaying={reading.isPlaying} baseOctave={settings.baseOctave} />
 
         <div className="flex flex-col sm:flex-row gap-3 justify-center pt-2">
           <button

@@ -10,9 +10,9 @@ import { formatNotationNote, swarName } from '../music/notation'
 
 function getRegisterOptions(baseOctave: number): { value: Register; label: string; octave: number }[] {
   return [
-    { value: 'lower', label: 'Lower', octave: baseOctave - 1 },
-    { value: 'middle', label: 'Middle', octave: baseOctave },
-    { value: 'higher', label: 'Higher', octave: baseOctave + 1 },
+    { value: 'lower', label: formatNotationNote({ note: 'SA', octaveOffset: -1 }), octave: baseOctave - 1 },
+    { value: 'middle', label: formatNotationNote({ note: 'SA', octaveOffset: 0 }), octave: baseOctave },
+    { value: 'higher', label: formatNotationNote({ note: 'SA', octaveOffset: 1 }), octave: baseOctave + 1 },
   ]
 }
 
@@ -54,6 +54,7 @@ export function NoteReferenceScreen() {
             }`}
           >
             {opt.label}
+            <span className="ml-1.5 text-[10px] font-normal opacity-70">{opt.value}</span>
           </button>
         ))}
       </div>
@@ -97,8 +98,7 @@ export function NoteReferenceScreen() {
           <p className="label-caps mb-3">Note</p>
           <p className="font-display text-8xl font-semibold text-text tracking-wide">{displayLabel}</p>
           <p className="text-xs text-text-muted mt-2">
-            {registerOptions.find((r) => r.octave === selectedOctave)?.label ?? 'Middle'} register
-            {selectedOctave === baseOctave + 1 ? ' (upper)' : ''}
+            {formatNotationNote({ note: 'SA', octaveOffset: selectedOctave - settings.baseOctave })} = Sa in this octave
           </p>
         </div>
         <div>

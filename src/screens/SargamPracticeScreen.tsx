@@ -339,8 +339,6 @@ export function SargamPracticeScreen() {
         targetCents={practice.targetCents}
         fluteKey={settings.fluteKey}
         baseOctave={baseOctave}
-        showHints={practice.showHints}
-        hintsAvailable
         showMetronome
         statusLabel={isInfinite ? `Loop ${practice.loopCount + 1}` : 'Play'}
         footer={

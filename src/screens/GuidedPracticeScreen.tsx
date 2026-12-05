@@ -193,8 +193,6 @@ export function GuidedPracticeScreen() {
         targetCents={practice.targetCents}
         fluteKey={settings.fluteKey}
         baseOctave={settings.baseOctave}
-        showHints={practice.showHints}
-        hintsAvailable
         statusLabel={statusLabel}
         footer={
           <div className="flex justify-center pt-2">

@@ -4,10 +4,7 @@ import type { NoteTarget } from '../music/register'
 import { noteTargetLabel, getTargetFrequency } from '../music/register'
 import type { FluteKey } from '../types'
 import { TuningMeter } from './TuningDisplay'
-import { NoteWheel } from './NoteWheel'
 import { PitchTraceChart } from './PitchTraceChart'
-import { RegisterIndicator } from './RegisterIndicator'
-import { NoteHintsPanel } from './NoteHintsPanel'
 import { MetronomeControls } from './MetronomeControls'
 import { SequenceContext } from './SequenceContext'
 import type { ChartPoint } from '../hooks/usePitchChart'
@@ -31,11 +28,13 @@ interface PracticeLayoutProps {
   targetCents?: number
   fluteKey: FluteKey
   baseOctave?: number
-  showHints?: boolean
-  hintsAvailable?: boolean
   showMetronome?: boolean
   targetBpm?: number
   statusLabel?: string
+  /** Seconds the current note must be held (breath/long-tone exercises). */
+  holdTargetSeconds?: number
+  /** Live elapsed hold time for the current note, in ms. */
+  holdElapsedMs?: number
   children?: ReactNode
   footer?: ReactNode
 }
@@ -53,17 +52,16 @@ export function PracticeLayout({
   targetCents = 0,
   fluteKey,
   baseOctave = 5,
-  showHints = false,
-  hintsAvailable = true,
   showMetronome = false,
   targetBpm,
   statusLabel = 'Play',
+  holdTargetSeconds,
+  holdElapsedMs = 0,
   children,
   footer,
 }: PracticeLayoutProps) {
   const [showDetails, setShowDetails] = useState(false)
   const detectedNote = reading.note
-  const showHintsPanel = showHints && target
   const targetLabel = target ? noteTargetLabel(target, baseOctave) : null
   const expectedFrequency = target ? getTargetFrequency(target, fluteKey) : null
 
@@ -150,6 +148,9 @@ export function PracticeLayout({
                     : 'Slightly flat — raise a touch'}
           </p>
         </div>
+        {holdTargetSeconds != null && holdTargetSeconds > 0 && (
+          <HoldTimer elapsedMs={holdElapsedMs} targetSeconds={holdTargetSeconds} />
+        )}
       </div>
 
       {targetSequence && targetSequence.length > 1 && (
@@ -166,29 +167,20 @@ export function PracticeLayout({
         </div>
       )}
 
-      <div className={`grid gap-4 ${hintsAvailable ? 'lg:grid-cols-[1fr_200px]' : ''}`}>
-        <div className="space-y-3">
-          <PitchTraceChart
-            points={chartPoints}
-            liveExpected={expectedFrequency}
-            liveActual={reading.frequency > 0 ? reading.frequency : null}
-            liveExpectedLabel={targetLabel}
-            liveActualLabel={detectedNote}
-          />
-          <div className="flex flex-wrap items-center justify-center gap-6">
-            <RegisterIndicator
-              detectedOctave={reading.octave}
-              expectedOctave={target?.octave}
-              baseOctave={baseOctave}
-            />
-            <NoteWheel detectedNote={detectedNote} targetNote={target?.note ?? null} />
-          </div>
+      <div className="space-y-3">
+        <PitchTraceChart
+          points={chartPoints}
+          liveExpected={expectedFrequency}
+          liveActual={reading.frequency > 0 ? reading.frequency : null}
+          liveExpectedLabel={targetLabel}
+          liveActualLabel={detectedNote}
+        />
 
-          <button
-            type="button"
-            onClick={() => setShowDetails((v) => !v)}
-            className="group flex w-full items-center justify-center gap-2 rounded-lg border border-border/50 py-2.5 text-xs text-text-muted transition-all hover:border-accent/30 hover:text-text"
-          >
+        <button
+          type="button"
+          onClick={() => setShowDetails((v) => !v)}
+          className="group flex w-full items-center justify-center gap-2 rounded-lg border border-border/50 py-2.5 text-xs text-text-muted transition-all hover:border-accent/30 hover:text-text"
+        >
             <span className={`inline-block transition-transform duration-200 ${showDetails ? 'rotate-180' : ''}`}>▾</span>
             {showDetails ? 'Hide details' : 'Show details'}
           </button>
@@ -209,29 +201,37 @@ export function PracticeLayout({
           )}
         </div>
 
-        {hintsAvailable && (
-          <div className="hidden lg:block">
-            {showHintsPanel && target ? (
-              <NoteHintsPanel note={target.note} />
-            ) : (
-              <div className="min-h-[140px] rounded-xl border border-border/30 bg-surface-raised/30 p-4">
-                <p className="text-xs text-text-faint italic">
-                  Hints appear when you need help.
-                </p>
-              </div>
-            )}
-          </div>
-        )}
-      </div>
-
-      {showHintsPanel && target && (
-        <div className="lg:hidden">
-          <NoteHintsPanel note={target.note} />
-        </div>
-      )}
-
       {children}
       {footer}
+    </div>
+  )
+}
+
+function HoldTimer({ elapsedMs, targetSeconds }: { elapsedMs: number; targetSeconds: number }) {
+  const elapsed = elapsedMs / 1000
+  const pct = Math.min(100, (elapsed / targetSeconds) * 100)
+  const done = elapsed >= targetSeconds
+  return (
+    <div className="mx-auto mt-4 w-full max-w-md">
+      <div className="mb-1.5 flex items-center justify-between">
+        <span className="label-caps">Hold</span>
+        <span className={`font-mono text-sm tabular-nums ${done ? 'text-accent' : 'text-text'}`}>
+          {done ? '✓ ' : ''}
+          {elapsed.toFixed(1)}s / {targetSeconds}s
+        </span>
+      </div>
+      <div className="h-1.5 overflow-hidden rounded-full bg-surface-overlay ring-1 ring-inset ring-border/50">
+        <div
+          className={`h-full rounded-full transition-all duration-100 ${
+            done
+              ? 'bg-accent shadow-[0_0_8px_rgba(212,175,55,0.5)]'
+              : elapsed > 0
+                ? 'bg-accent/70'
+                : 'bg-transparent'
+          }`}
+          style={{ width: `${pct}%` }}
+        />
+      </div>
     </div>
   )
 }

@@ -156,8 +156,6 @@ export function AlankarPracticeScreen() {
           targetCents={practice.targetCents}
           fluteKey={settings.fluteKey}
           baseOctave={baseOctave}
-          showHints={practice.showHints}
-          hintsAvailable
           showMetronome
           statusLabel="Play"
           footer={

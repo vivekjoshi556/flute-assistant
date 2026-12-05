@@ -37,12 +37,21 @@ export function LessonExerciseDetailScreen() {
 
   const pendingStart = useRef(false)
 
+  // Effective per-note hold target — same value passed to the practice hook.
+  const effectiveHoldSeconds = exercise
+    ? exercise.evaluationMode === 'long-tone'
+      ? Math.max(longToneProgress.targetSeconds, exercise.minHoldDuration ?? 0)
+      : exercise.minHoldDuration ?? 0
+    : 0
+  // Only breath-style holds get the on-screen timer — skip sub-second
+  // ornament/glide minimums where a countdown would just be noise.
+  const holdTargetSeconds = effectiveHoldSeconds >= 2 ? effectiveHoldSeconds : undefined
+
   const practice = useTargetPractice({
     fluteKey: settings.fluteKey,
     targets,
     enabled: !!exercise,
-    minHoldDuration:
-      exercise?.evaluationMode === 'long-tone'
+    minHoldDuration: exercise?.evaluationMode === 'long-tone'
         ? Math.max(longToneProgress.targetSeconds, exercise.minHoldDuration ?? 0)
         : exercise?.minHoldDuration,
     maxHoldDuration: exercise?.maxHoldDuration,
@@ -139,11 +148,11 @@ export function LessonExerciseDetailScreen() {
           targetCents={practice.targetCents}
           fluteKey={settings.fluteKey}
           baseOctave={settings.baseOctave}
-          showHints={practice.showHints}
-          hintsAvailable
           showMetronome={exercise?.evaluationMode === 'rhythm'}
           targetBpm={exercise?.targetBpm}
           statusLabel="Play"
+          holdTargetSeconds={holdTargetSeconds}
+          holdElapsedMs={practice.holdElapsedMs}
           footer={
             <div className="flex justify-center pt-2">
               <button

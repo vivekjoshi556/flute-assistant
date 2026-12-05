@@ -8,6 +8,7 @@ import { PracticeLayout, type FeedbackState } from '../components/PracticeLayout
 import { getScaleTargets } from '../music/scales'
 import { matchToTarget, getTargetFrequency, noteTargetLabel } from '../music/register'
 import { noteDistance } from '../music/notes'
+import { formatNotationNote } from '../music/notation'
 import type { NoteResult, PracticeSession } from '../types'
 import type { NoteTarget } from '../music/register'
 import { useVoiceNavigation } from '../hooks/useVoiceNavigation'
@@ -79,10 +80,13 @@ export function ScaleTrainerScreen() {
       reading.octave > 0 &&
       reading.octave !== target.octave
     ) {
-      const registerLabel = reading.octave > target.octave ? 'lower' : 'higher'
+      const detectedLabel = formatNotationNote({
+        note: reading.note,
+        octaveOffset: reading.octave - baseOctave,
+      })
       return {
         type: 'register',
-        message: `Right note, but blow ${registerLabel} to match the target register`,
+        message: `Right swar, wrong octave — you played ${detectedLabel}, target is ${noteTargetLabel(target, baseOctave)}`,
       }
     }
     return { type: 'idle' }
@@ -327,8 +331,6 @@ export function ScaleTrainerScreen() {
         targetCents={targetCents}
         fluteKey={settings.fluteKey}
         baseOctave={settings.baseOctave}
-        showHints={feedback.type === 'wrong' || feedback.type === 'register'}
-        hintsAvailable
         statusLabel={`Play — ${direction}`}
         footer={
           <div className="flex justify-center pt-2">

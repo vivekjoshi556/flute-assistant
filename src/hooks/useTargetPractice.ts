@@ -69,6 +69,7 @@ export function useTargetPractice({
   const [currentIndex, setCurrentIndex] = useState(0)
   const [loopCount, setLoopCount] = useState(0)
   const [micOn, setMicOn] = useState(enabled)
+  const [holdElapsedMs, setHoldElapsedMs] = useState(0)
 
   const startTimeRef = useRef(0)
   const noteResultsRef = useRef<NoteResult[]>([])
@@ -125,6 +126,7 @@ export function useTargetPractice({
     setLoopCount(0)
     setPhase('play')
     setStruggling(false)
+    setHoldElapsedMs(0)
     clearChart()
     setMicOn(true)
   }, [clearChart])
@@ -213,6 +215,20 @@ export function useTargetPractice({
     }
     noteOnsetTimeRef.current = 0
   }, [currentIndex, target, fluteKey, evaluationMode, targetBpm])
+
+  // Live hold timer: elapsed time since the current note started matching.
+  // firstMatchTimeRef is reset on any non-match, so this only counts while
+  // the player is holding the target in tune.
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setHoldElapsedMs(
+        phase === 'play' && target && firstMatchTimeRef.current
+          ? Date.now() - firstMatchTimeRef.current
+          : 0,
+      )
+    }, 100)
+    return () => clearInterval(timer)
+  }, [phase, target])
 
   // Track pitch continuously for glide mode to capture meend transitions
   // This runs independently of the confirmation interval to catch the glide
@@ -516,5 +532,6 @@ export function useTargetPractice({
     buildSession,
     targetCents,
     noteResults: noteResultsRef.current,
+    holdElapsedMs,
   }
 }

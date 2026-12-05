@@ -1,7 +1,12 @@
 import type { PitchReading } from '../types'
 import type { IndianNote } from '../types'
 import { formatCents, formatFrequency } from '../music/notes'
-import { registerShortLabel, octaveToRegister } from '../music/register'
+import { formatNotationNote } from '../music/notation'
+
+/** Show an octave as the Sa swar of that octave (dot above/below = higher/lower). */
+function octaveNotation(octave: number, baseOctave: number): string {
+  return formatNotationNote({ note: 'SA', octaveOffset: octave - baseOctave })
+}
 
 interface DetectionPanelProps {
   reading: PitchReading
@@ -9,6 +14,7 @@ interface DetectionPanelProps {
   targetNote?: IndianNote | null
   targetOctave?: number
   isPlaying?: boolean
+  baseOctave?: number
 }
 
 export function DetectionPanel({
@@ -17,6 +23,7 @@ export function DetectionPanel({
   targetNote = null,
   targetOctave,
   isPlaying = false,
+  baseOctave = 5,
 }: DetectionPanelProps) {
   const rows = [
     {
@@ -29,20 +36,29 @@ export function DetectionPanel({
       label: 'Expected Freq',
       value: expectedFrequency ? formatFrequency(expectedFrequency) : '—',
     },
-    { label: 'Detected Note', value: reading.note ?? '—' },
+    {
+      label: 'Detected Note',
+      value:
+        reading.note && reading.octave > 0
+          ? formatNotationNote({
+              note: reading.note,
+              octaveOffset: reading.octave - baseOctave,
+            })
+          : reading.note ?? '—',
+    },
     { label: 'Your Frequency', value: formatFrequency(reading.frequency) },
     {
-      label: 'Target Register',
+      label: 'Target Octave',
       value:
         targetOctave && targetOctave > 0
-          ? registerShortLabel(octaveToRegister(targetOctave))
+          ? octaveNotation(targetOctave, baseOctave)
           : '—',
     },
     {
-      label: 'Your Register',
+      label: 'Your Octave',
       value:
         reading.octave > 0
-          ? registerShortLabel(octaveToRegister(reading.octave))
+          ? octaveNotation(reading.octave, baseOctave)
           : '—',
     },
     { label: 'Cents Offset', value: reading.note ? formatCents(reading.cents) : '—' },
